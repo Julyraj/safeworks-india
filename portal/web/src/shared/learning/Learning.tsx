@@ -94,10 +94,14 @@ export default function Learning({ api, userId }: { api: Api; userId: string }) 
       {due.length > 0 && <div className="learn-panel"><h3>Ready to review</h3>{due.map(c=><button key={c.id} className="btn sm" onClick={()=>open("practice",c.id)}>{c.title}</button>)}</div>}
       {!entries.length ? <div className="learn-panel"><h3>{ready ? "Your first entry starts here" : "Loading your journal…"}</h3>
         <p>Answer the factory scenario to record your first decision.</p><button className="btn" onClick={()=>open("practice",diagnostic.id)}>Open the exercise</button></div> :
-        course.filter(c => entries.some(e => e.topic === c.id)).map(c=><details key={c.id} className="learn-record"><summary><strong>{c.title}</strong><span>{entries.filter(e=>e.topic===c.id).length} entries</span></summary>
+        course.map(c => {
+          const notes = entries.filter(e => e.topic === c.id);
+          if (!notes.length) return null;
+          return <details key={c.id} className="learn-record"><summary><strong>{c.title}</strong><span>{notes.length} {notes.length === 1 ? "entry" : "entries"}</span></summary>
           <p>Next review · {nextReview(entries,c.id)?.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) ?? "After first practice"}</p>
-          {entries.filter(e=>e.topic===c.id).map(e=><div className="learn-note" key={e.id}><b>{stageName[e.stage]}</b> <small>{new Date(e.createdAt).toLocaleString("en-IN")}</small><p>{e.body}</p></div>)}
-          <button className="btn" onClick={()=>open("practice",c.id)}>Revisit case</button></details>)}
+          {notes.map(e=><div className="learn-note" key={e.id}><b>{stageName[e.stage]}</b> <small>{new Date(e.createdAt).toLocaleString("en-IN")}</small><p>{e.body}</p></div>)}
+          <button className="btn" onClick={()=>open("practice",c.id)}>Revisit case</button></details>;
+        })}
       <div className="learn-panel"><h3>What the record means</h3><p>Classroom evidence explains an idea. Simulation evidence records a decision and its defence. Supervised field competence requires a qualified person to observe the work. A safety-critical error calls for another case and a corrected decision.</p></div>
     </> : <>
       {topic.id === diagnostic.id && <div className="learn-roadmap"><b>Your roadmap</b><p>Recognise hazards → choose controls → verify the evidence → defend a decision.</p></div>}
