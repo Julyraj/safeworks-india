@@ -23,6 +23,7 @@
 .rail .sync .dotc { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
 .rail .sync .dotc.off { background: var(--muted); } .rail .sync .dotc.bad { background: var(--red); }
 .rail .report { margin: 6px 0 10px; }
+.bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .bottom-nav a .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
 
 /* ---------- banners ---------- */

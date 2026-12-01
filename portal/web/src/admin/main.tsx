@@ -42,6 +42,7 @@ const RiskMatrixPage = lazy(() => import("./pages/RiskMatrix"));
 const DueDates = lazy(() => import("./pages/DueDates"));
 const RuleSets = lazy(() => import("./pages/RuleSets"));
 const Templates = lazy(() => import("./pages/Templates"));
+const Learning = lazy(() => import("../shared/learning/Learning"));
 const Languages = lazy(() => import("./pages/Languages"));
 const AuditLog = lazy(() => import("./pages/AuditLog"));
 const NotificationsLog = lazy(() => import("./pages/NotificationsLog"));
@@ -51,7 +52,7 @@ const Settings = lazy(() => import("./pages/Settings"));
 const Health = lazy(() => import("./pages/Health"));
 
 function Gate() {
-  const { stage } = useAuth();
+  const { stage, me } = useAuth();
   if (stage === "booting") return <div className="login-wrap"><div className="login-card"><Skeleton lines={4} /></div></div>;
   if (stage !== "ready") return <Login />;
   return (
@@ -60,6 +61,7 @@ function Gate() {
         <Routes>
           <Route element={<Shell />}>
             <Route index element={<Dashboard />} />
+            <Route path="learning" element={me && <Learning key={me.id} api={adminApi} userId={me.id}/>} />
             <Route path="attention" element={<Attention />} />
             <Route path="permits/:id?" element={<Permits api={adminApi}/>} />
             <Route path="toolbox/:id?" element={<Toolbox api={adminApi}/>} />

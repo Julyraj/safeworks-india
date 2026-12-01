@@ -1,0 +1,52 @@
+.learn-page { max-width: 1020px; margin: 0 auto; padding: clamp(16px,3.5vw,40px); color: var(--ink); line-height: 1.55; }
+.learn-page h1, .learn-page h2, .learn-page h3 { color: var(--ink); line-height: 1.22; }
+.learn-page h1 { font-size: clamp(30px,5vw,45px); letter-spacing: -.045em; margin: 0 0 8px; }
+.learn-page h2 { margin: 0 0 10px; font-size: clamp(21px,3vw,28px); letter-spacing: -.035em; }
+.learn-page h3 { margin: 12px 0 6px; font-size: 17px; }
+.learn-page p { margin: 0 0 14px; }
+.learn-head, .learn-journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.learn-head p, .learn-journal-head p { color: var(--muted); max-width: 62ch; }
+.learn-count { flex: none; text-align: right; }
+.learn-count strong, .learn-count span { display: block; }
+.learn-count strong { font-size: 25px; letter-spacing: -.05em; }
+.learn-count span, .learn-context, .learn-index, .learn-page small { color: var(--muted); font-size: 13px; }
+.learn-tabs { display: flex; border-bottom: 1px solid var(--line-strong); gap: 20px; margin: 10px 0 24px; }
+.learn-tabs button { background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 2px; font: inherit; font-weight: 600; cursor: pointer; }
+.learn-tabs [aria-current=page] { color: var(--ink); border-bottom-color: var(--ink); }
+.learn-roadmap { display: flex; gap: 12px; align-items: baseline; margin-bottom: 17px; }
+.learn-roadmap p { margin: 0; color: var(--ink-2); }
+.learn-case, .learn-panel, .learn-record, .learn-course details, .learn-capstones button { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }
+.learn-case, .learn-panel, .learn-record { padding: clamp(15px,3vw,28px); margin: 0 0 16px; }
+.learn-case { border-left: 4px solid var(--ink-2); }
+.learn-case .learn-context { margin: 0 0 8px; font-weight: 600; }
+.learn-scene { max-width: 76ch; color: var(--ink-2); font-size: 17px; }
+.learn-form { display: grid; gap: 8px; margin-top: 16px; }
+.learn-form > label { font-weight: 650; }
+.learn-form textarea { width: 100%; min-height: 94px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 10px 12px; font: inherit; }
+.learn-page :focus-visible { outline: 2px solid var(--blue, #2563eb); outline-offset: 2px; }
+.learn-form-end, .learn-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.learn-form fieldset { border: 0; padding: 0; margin: 5px 0; }
+.learn-form fieldset label { display: inline-flex; min-height: 40px; align-items: center; margin-right: 18px; gap: 6px; }
+.learn-form input[type=radio] { width: auto; margin: 0; }
+.learn-feedback .learn-actions { margin-top: 16px; }
+.learn-answer, .learn-note { border-left: 2px solid var(--line-strong); padding-left: 14px; margin: 16px 0; }
+.learn-answer p, .learn-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.learn-alert { margin-bottom: 14px; padding: 12px; background: var(--surface-3); border-radius: 8px; }
+.learn-course { display: grid; gap: 8px; margin-bottom: 24px; }
+.learn-page summary { cursor: pointer; font-weight: 600; }
+.learn-course summary, .learn-record summary { padding: 6px 0; }
+.learn-course summary { padding: 14px; }
+.learn-course summary span:last-child, .learn-record summary span { color: var(--muted); font-size: 13px; margin-left: 10px; font-weight: 450; }
+.learn-course details > div { padding: 0 16px 16px; }
+.learn-index { margin-right: 12px; font-variant-numeric: tabular-nums; }
+.learn-capstones { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 10px; margin: 12px 0 20px; }
+.learn-capstones button { text-align: left; padding: 15px; font: inherit; color: var(--ink); cursor: pointer; }
+.learn-capstones span { color: var(--muted); display: block; margin-top: 6px; font-size: 13px; }
+.learn-record[open] summary, .learn-panel details[open] summary { margin-bottom: 12px; }
+@media (max-width: 620px) {
+  .learn-head, .learn-journal-head, .learn-roadmap { display: block; }
+  .learn-count { display: flex; gap: 6px; align-items: baseline; text-align: left; margin: 0 0 8px; }
+  .learn-count strong { font-size: 16px; }
+  .learn-course summary span:last-child { display: block; margin: 3px 0 0 32px; }
+  .learn-tabs { gap: 16px; }
+}

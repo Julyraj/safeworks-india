@@ -57,6 +57,7 @@ export function Shell() {
   const sections: { key: string; items: NavItem[] }[] = useMemo(() => [
     { key: "overview", items: [
       { to: "/", key: "dashboard", icon: <IconChart />, show: true },
+      { to: "/learning", key: "learning", icon: <IconBook />, show: true },
       { to: "/attention", key: "attention", icon: <IconFlag />, show: true, badge: attention.urgent || undefined, badgeTone: "red" },
     ] },
     { key: "registers", items: [

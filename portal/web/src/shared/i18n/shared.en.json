@@ -309,6 +309,7 @@
   "eq.in_service": "In service",
   "eq.do_not_use": "Out of service",
   "eq.retired": "Retired",
+  "nav.learning": "Learning",
   "nav.permits": "Work permits",
   "nav.toolbox": "Toolbox talks",
   "nav.emergency": "Emergency instructions",

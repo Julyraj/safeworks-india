@@ -29,6 +29,7 @@ export default function More({ onLogout }: { onLogout: () => void }) {
         {verify ? <Link to="/actions?tab=verify"><IconWalk /> {t("nav.verify")}<span className="cnt">{verify}</span></Link> : null}
         {isOfficer(me)||me?.roles.some(r=>r.role==="auditor")?<Link to="/investigations"><IconClipboard /> {t("nav.investigations")}</Link>:null}
         {isOfficer(me)||me?.roles.some(r=>r.role==="auditor")?<Link to="/examinations"><IconClipboard /> {t("nav.examinations")}</Link>:null}
+        <Link to="/learning"><IconBook /> Learning</Link>
         <Link to="/environment"><IconChart /> {t("nav.environment")}</Link>
         <Link to="/site-forms"><IconClipboard /> {t("nav.forms")}</Link>
         {isOfficer(me)||me?.roles.some(r=>r.role==="auditor")?<Link to="/shift-reports"><IconChart /> {t("nav.shifts")}</Link>:null}

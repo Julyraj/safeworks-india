@@ -5,7 +5,7 @@ import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "reac
 import { useI18n } from "../shared/i18n";
 import { Button, ErrorBoundary, ErrorCard, Sheet, useShortcutsHelp } from "../shared/ui";
 import { useHotkeys, useMediaQuery } from "../shared/hooks";
-import { IconHome, IconList, IconPlus, IconClipboard, IconMore, IconBell, IconInbox, IconSettings, IconQr, IconWalk, IconLogout, IconWifiOff, IconChart } from "../shared/icons";
+import { IconBook, IconHome, IconList, IconPlus, IconClipboard, IconMore, IconBell, IconInbox, IconSettings, IconQr, IconWalk, IconLogout, IconWifiOff, IconChart } from "../shared/icons";
 import { isOfficer, isVerifier, useSession } from "./session";
 import { useSync } from "./offline/sync";
 import { useActions, useNotifications, useObservations, useRuns } from "./offline/store";
@@ -16,6 +16,7 @@ import { APP_VERSION } from "./api";
 /* Every page is its own chunk. Each loader is kept so that, once the app is up with a connection, all pages are
    fetched in the background: the service worker caches them, and a page never opened online still opens offline. */
 const PAGES = {
+  Learning: () => import("../shared/learning/Learning"),
   Login: () => import("./pages/Login"),
   ServerAddress: () => import("./pages/ServerAddress"),
   Home: () => import("./pages/Home"),
@@ -41,6 +42,7 @@ const SiteForms = lazy(() => import("../shared/SiteForms"));
 const ShiftReports = lazy(() => import("../shared/ShiftReports"));
 const Examinations = lazy(() => import("../shared/Examinations"));
 const Investigations = lazy(() => import("../shared/Investigations"));
+const Learning = lazy(PAGES.Learning);
 const Login = lazy(PAGES.Login);
 const ServerAddress = lazy(PAGES.ServerAddress);
 const Home = lazy(PAGES.Home);
@@ -143,6 +145,7 @@ function Shell() {
     { to: "/", icon: <IconHome />, label: t("nav.home"), end: true },
     { to: "/reports", icon: <IconList />, label: t("nav.reports"), badge: counts.triage || 0 },
     { to: "/actions", icon: <IconClipboard />, label: t("nav.actions"), badge: counts.overdue + counts.toVerify },
+    { to: "/learning", icon: <IconBook />, label: "Learning" },
     { to: "/more", icon: <IconMore />, label: t("nav.more"), badge: counts.unread + (sync.failed ? 1 : 0) },
   ];
 
@@ -157,6 +160,7 @@ function Shell() {
           {officer ? <NavLink to="/reports?tab=triage"><IconInbox />{t("nav.triage")}{counts.triage ? <span className="cnt">{counts.triage}</span> : null}</NavLink> : null}
           <NavLink to="/actions"><IconClipboard />{t("nav.actions")}{counts.overdue ? <span className="cnt">{counts.overdue}</span> : null}</NavLink>
           {verifier ? <NavLink to="/actions?tab=verify"><IconWalk />{t("nav.verify")}{counts.toVerify ? <span className="cnt">{counts.toVerify}</span> : null}</NavLink> : null}
+          <NavLink to="/learning"><IconBook />Learning</NavLink>
           <NavLink to="/insights"><IconChart />{t("nav.charts")}</NavLink>
           <NavLink to="/inspections"><IconClipboard />{t("nav.inspections")}{counts.inspections ? <span className="cnt">{counts.inspections}</span> : null}</NavLink>
           <div className="section">{t("nav.more")}</div>
@@ -175,6 +179,7 @@ function Shell() {
         {!wide ? <TopBar /> : null}
         <Routes>
           <Route path="/" element={<RouteShell><Home /></RouteShell>} />
+          <Route path="/learning" element={<RouteShell>{me && <Learning key={me.id} api={fieldApi} userId={me.id}/>}</RouteShell>} />
           <Route path="/permits/:id?" element={<RouteShell><Permits api={fieldApi} field/></RouteShell>} />
           <Route path="/toolbox/:id?" element={<RouteShell><Toolbox api={fieldApi}/></RouteShell>} />
           <Route path="/toolbox/attend/:token" element={<RouteShell><Toolbox api={fieldApi}/></RouteShell>} />
@@ -247,6 +252,7 @@ function TopBar() {
   const unread = notifications.filter((n) => !n.readAt).length;
   const title = useMemo(() => {
     const p = loc.pathname;
+    if (p === "/learning") return "Learning";
     if (p === "/") return t("app.name");
     if (p.startsWith("/reports")) return t("nav.reports"); // before "/report", which it also starts with
     if (p.startsWith("/report")) return t("report.title");
