@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Api } from "./api";
 import { useI18n } from "./i18n";
 import type { Me } from "./types";
@@ -71,7 +71,10 @@ export default function SiteForms({ api }: { api: Api }) {
   const { t, pick } = useI18n();
   const [me, setMe] = useState<Me | null>(null);
   const [site, choose] = useState("");
-  const [kind, which] = useState(kinds[0]);
+  const [query] = useSearchParams();
+  const requestedSite = query.get("site");
+  const requestedKind = query.get("kind") || "";
+  const [kind, which] = useState(kinds.includes(requestedKind) ? requestedKind : kinds[0]);
   const [templates, config] = useState<T[]>([]);
   const [rows, list] = useState<Row[]>([]);
   const [record, set] = useState<Full | null>(null);
@@ -88,10 +91,10 @@ export default function SiteForms({ api }: { api: Api }) {
       .get<Me>("/me")
       .then((m) => {
         setMe(m);
-        choose(m.sites[0]?.id || "");
+        choose(m.sites.find(s => s.id === requestedSite)?.id || m.sites[0]?.id || "");
       })
       .catch((e) => error(e.message));
-  }, [api]);
+  }, [api, requestedSite]);
   useEffect(() => {
     let live = true;
     error("");

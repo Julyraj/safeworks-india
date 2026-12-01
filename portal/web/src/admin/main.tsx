@@ -22,6 +22,7 @@ import { api as adminApi } from "./api";
 const Permits = lazy(() => import("../shared/Permits"));
 const Toolbox = lazy(() => import("../shared/Toolbox"));
 const Emergency = lazy(() => import("../shared/Emergency"));
+const Environment = lazy(() => import("../shared/Environment"));
 const SiteForms = lazy(() => import("../shared/SiteForms"));
 const ShiftReports = lazy(() => import("../shared/ShiftReports"));
 const Examinations = lazy(() => import("../shared/Examinations"));
@@ -64,6 +65,7 @@ function Gate() {
             <Route path="toolbox/:id?" element={<Toolbox api={adminApi}/>} />
             <Route path="toolbox/attend/:token" element={<Toolbox api={adminApi}/>} />
             <Route path="emergency" element={<Emergency api={adminApi}/>} />
+            <Route path="environment/:id?" element={<Environment api={adminApi} admin/>} />
             <Route path="site-forms/:id?" element={<SiteForms api={adminApi}/>} />
             <Route path="shift-reports" element={<ShiftReports api={adminApi} admin/>} />
             <Route path="examinations/:id?" element={<Examinations api={adminApi}/>} />

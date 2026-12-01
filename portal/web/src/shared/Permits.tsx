@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { fmtDateTime } from "./format";
 import { Api, serverBase } from "./api";
 import { useI18n } from "./i18n";
@@ -34,6 +34,8 @@ export default function Permits({
 }) {
   const { t, pick, lang } = useI18n();
   const { id } = useParams();
+  const [query] = useSearchParams();
+  const requestedSite = query.get("site");
   const nav = useNavigate();
   const [me, setMe] = useState<SessionMeta | null>(null);
   const [site, chooseSite] = useState("");
@@ -84,7 +86,7 @@ export default function Permits({
         }
         if (active) {
           setMe(m);
-          chooseSite((s) => s || m.sites[0]?.id || "");
+          chooseSite((s) => m.sites.find(x => x.id === requestedSite)?.id || s || m.sites[0]?.id || "");
         }
       } catch (e) {
         if (active) err((e as Error).message);
@@ -94,7 +96,7 @@ export default function Permits({
     return () => {
       active = false;
     };
-  }, [api, field]);
+  }, [api, field, requestedSite]);
   useEffect(() => {
     if (!site) return;
     let active = true;

@@ -70,6 +70,8 @@ with records(metric,id,label,state,contractor,department,kind,at) as (
  where o.site_id=$1 and o.status='submitted' and o.received_at<$3
  union all select 'verify',a.id,a.case_no,a.status,a.responsible_employer_id,a.department_id,'actions',a.completed_at from actions a
  where a.site_id=$1 and a.status='completed' and a.completed_at<$3
+ union all select 'environment',e.id,e.case_no,e.state,null::uuid,null::uuid,'environment',e.created_at
+ from environment_records e where e.site_id=$1 and e.created_at>=$2 and e.created_at<$3
 ) select distinct metric,id,label,state,kind,at from records where ($4::uuid is null or contractor=$4) and ($5::uuid is null or department=$5) order by metric,at,label,id
 """
 

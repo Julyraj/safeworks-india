@@ -43,6 +43,7 @@ const measures = [
   "failed",
   "equipment",
   "recurring",
+  "environment",
 ];
 function times(period: string) {
   if (period === "shift") return ["", ""];
@@ -358,6 +359,7 @@ export default function ShiftReports({
                           observations: "obs.status.",
                           inspections: "run.status.",
                           examinations: "eq.state.",
+                          environment: "env.",
                         } as Record<string, string>
                       )[r.kind] + r.state,
                     )}

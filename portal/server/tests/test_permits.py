@@ -291,3 +291,27 @@ def test_simultaneous_starts_and_immutable_evidence(ctx):
     run_job(ctx, expire_permits)
     assert ok(ctx.get("SO1", a))["events"][-1]["operation"] == "expire"
     assert ok(ctx.get("SO1", b))["state"] == "expired"
+
+
+def test_competency_uses_the_local_day_at_handback(ctx):
+    from zoneinfo import ZoneInfo
+    import pytest
+    from safeworks.errors import HttpError
+    from safeworks.permit_rules import Job, PermitRules, prereqs
+
+    # These timestamps are 00:30 in India and 19:00 on the preceding UTC day.
+    end = datetime(2032, 1, 1, 19, tzinfo=timezone.utc)
+    site, person = ctx.ids["siteA"], ctx.ids["own1"]
+    ok(ctx.post("SH1", BASE + "/competencies", {
+        "siteId": site, "personId": person, "skill": "Local date check", "evidenceRef": "Test record",
+        "validUntil": "2032-01-01",
+    }))
+    rules = PermitRules.model_validate({
+        "controls": ["Area checked"], "requiredSkills": ["Local date check"],
+        "approvalRoles": ["site_safety_officer"], "performerRoles": ["action_owner"], "activationRoles": ["site_safety_officer"],
+    })
+    for zone in (timezone.utc, ZoneInfo("Asia/Kolkata")):
+        task = Job.model_validate(job(ctx, validFrom=(end-timedelta(hours=2)).isoformat(),
+                                      validUntil=end.astimezone(zone).isoformat(), crew=[person]))
+        with pytest.raises(HttpError, match="crew competency"):
+            run(lambda c: prereqs(c, {"site_id": site, "responsible_id": person}, task, rules, end))

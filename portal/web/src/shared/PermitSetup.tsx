@@ -152,7 +152,8 @@ export default function PermitSetup({
             }}
           >
             <h3>{t("ptw.propose")}</h3>
-            {text("category")}
+            <label>{t("ptw.category")}<input name="category" list="permit-categories" required maxLength={220}/></label>
+            <datalist id="permit-categories">{(setup.categories || []).map(name => <option key={name} value={name}/>)}</datalist>
             {text("title")}
             {text("procedure")}
             {text("library", false)}

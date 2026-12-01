@@ -36,6 +36,14 @@ A record outside your sites answers **404**, never 403, so ids cannot be probed.
 
 Posters and inspection reports open in a new tab through a **5-minute signed link** (`POST …/poster-link`, `POST …/report-link`); a bearer token is never put in a URL.
 
+## Environment and ESG
+
+Open **More → Environment & ESG** in the field app, or **Environment & ESG** in the admin console. Choose a site and register, select **Add record**, enter the dated measurements and attach supporting evidence. A different authorised reviewer can verify the submission or return it with a reason.
+
+The registers cover STP and ETP shifts, water and chemical samples, spills, chemical inventory and SDS references, tagged trees, fire protection impairments, evacuation drills, waste consignments, air and noise monitoring, environmental consents and ESG indicators. A monitoring comparison uses the recorded unit and the site's documented limit. A verified exceedance, spill or impairment links to an observation or corrective action.
+
+**Period report** shows verified treatment volumes, ESG values with the reporting boundary and unit, the latest condition of each tagged tree, and overdue or upcoming reviews. Each register can export its filtered measurements and review evidence to CSV. The existing online **Work permits** screen handles site-approved permit templates, authorisation, suspension, handover and closure. Track separately issued authority documents in the consents register.
+
 ## How it is built
 
 | Part | Stack |

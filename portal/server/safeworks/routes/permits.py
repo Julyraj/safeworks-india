@@ -22,6 +22,16 @@ router = APIRouter(prefix="/api/v1/permits")
 public = APIRouter(prefix="/api/v1/public/permit-status")
 
 
+# Suggestions use the same category names as the offline task packs. Sites can add their own.
+PERMIT_CATEGORIES = (
+    "Hot work", "Cold work", "Confined space entry", "Electrical (LV/HT)", "Energy isolation / LOTO",
+    "Work at height", "Excavation", "Lifting (critical)", "Line breaking / vessel opening",
+    "Chemical transfer", "STP / ETP maintenance", "Fire protection impairment", "Radiography",
+    "Demolition", "Roof access", "Work over water", "Pressure testing", "Road closure / vehicle entry",
+    "Tree pruning / removal", "Temporary discharge / bypass", "Ground penetration", "Simultaneous operations",
+)
+
+
 class Template(In):
     site_id: UuidStr
     category: Text
@@ -178,6 +188,7 @@ async def setup(sid: str, user: AuthUser = Depends(require_user())):
                 [sid],
             ),
             "templates": templates,
+            "categories": PERMIT_CATEGORIES,
             "areas": areas,
             "assets": assets,
             "people": people,

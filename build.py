@@ -11,7 +11,7 @@ Outputs
 import hashlib, re, pathlib, shutil, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
-DATA_FILES = ["data-regs.js","data-procs.js","data-misc.js","data-regs2.js","data-procs2.js","data-misc2.js","data-safety3.js","data-matrix.js","data-docs.js","data-industries.js"]
+DATA_FILES = ["data-regs.js","data-procs.js","data-misc.js","data-regs2.js","data-procs2.js","data-misc2.js","data-safety3.js","data-matrix.js","data-docs.js","data-industries.js","data-environment.js"]
 TOKENS = ROOT / "design" / "tokens.css"   # one palette shared with the portal; inlined at /*__TOKENS__*/
 
 HEAD = """<!doctype html>

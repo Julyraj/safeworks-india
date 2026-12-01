@@ -28,6 +28,7 @@ export type Template = {
   config: Rules;
 };
 export type Setup = {
+  categories?: string[];
   riskForms?: {
     id: string;
     case_no: string;

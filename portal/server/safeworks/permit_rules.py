@@ -172,19 +172,20 @@ async def prereqs(c, row, job, rules, now):
     if row["responsible_id"] not in job.crew:
         raise conflict("Include the responsible supervisor in the crew.", key="pilot.crew")
 
-    async def competent(uid, skill, day):
+    async def competent(uid, skill, at):
         return await c.fetchval(
-            """select 1 from site_competencies where site_id=$1 and person_id=$2 and lower(skill)=lower($3)
-                                  and valid_until>=$4 limit 1""",
+            """select 1 from site_competencies c join sites s on s.id=c.site_id
+               where c.site_id=$1 and c.person_id=$2 and lower(c.skill)=lower($3)
+                 and c.valid_until >= ($4::timestamptz at time zone s.timezone)::date limit 1""",
             row["site_id"],
             uid,
             skill,
-            day,
+            at,
         )
 
     for uid in set(job.crew):
         for skill in rules.required_skills:
-            if not await competent(uid, skill, job.valid_until.date()):
+            if not await competent(uid, skill, job.valid_until):
                 raise conflict("A crew competency is missing or expires before handback.", key="pilot.skill")
     for check in rules.gas_tests:
         reading = next((g for g in job.gas if g.name == check.name), None)
@@ -196,7 +197,7 @@ async def prereqs(c, row, job, rules, now):
             check.maximum is not None and reading.value > check.maximum
         ):
             raise conflict("A gas reading is outside the approved site range.", key="pilot.gas_range")
-        if not await competent(reading.tester_id, check.tester_skill, reading.taken_at.date()):
+        if not await competent(reading.tester_id, check.tester_skill, reading.taken_at):
             raise conflict("The gas tester lacks the required current competency.", key="pilot.gas_tester")
 
 

@@ -1460,6 +1460,48 @@
      "Hot Work & Fire"
     ],
     "permits": []
+   },
+   {
+    "id": "chem-release-log",
+    "t": "Chemical stock, SDS and pollution releases",
+    "procs": [
+     "chemicals",
+     "ptw"
+    ],
+    "cks": [
+     "cl-release-review",
+     "cl-env-sampling"
+    ],
+    "regs": [
+     "msihc",
+     "ep-act"
+    ],
+    "permits": [
+     "Chemical transfer",
+     "Line breaking / vessel opening"
+    ],
+    "talks": []
+   },
+   {
+    "id": "chem-fire-review",
+    "t": "Fire system impairment and restoration",
+    "procs": [
+     "firesys",
+     "fire",
+     "ptw"
+    ],
+    "cks": [
+     "cl-fire-impairment",
+     "cl-firesys"
+    ],
+    "regs": [
+     "fire-systems"
+    ],
+    "permits": [
+     "Fire protection impairment",
+     "Hot work"
+    ],
+    "talks": []
    }
   ],
   "regs": [
@@ -1518,7 +1560,10 @@
    "cl-confined",
    "cl-hotwork",
    "cl-emergency",
-   "cl-firesys"
+   "cl-firesys",
+   "cl-release-review",
+   "cl-env-sampling",
+   "cl-fire-impairment"
   ],
   "talks": [
    "Chemical Safety & SDS",
@@ -5852,6 +5897,63 @@
      "Hot work",
      "Confined space entry"
     ]
+   },
+   {
+    "id": "wat-stp-logs",
+    "t": "STP shift records and reuse",
+    "procs": [
+     "water"
+    ],
+    "cks": [
+     "cl-stp-log",
+     "cl-env-sampling"
+    ],
+    "regs": [
+     "air-water",
+     "ep-act"
+    ],
+    "permits": [],
+    "talks": []
+   },
+   {
+    "id": "wat-etp-logs",
+    "t": "ETP operations and outlet monitoring",
+    "procs": [
+     "water",
+     "chemicals"
+    ],
+    "cks": [
+     "cl-etp-log",
+     "cl-env-sampling"
+    ],
+    "regs": [
+     "air-water",
+     "ep-act"
+    ],
+    "permits": [],
+    "talks": []
+   },
+   {
+    "id": "wat-env-maint",
+    "t": "STP and ETP maintenance permits",
+    "procs": [
+     "ptw",
+     "water"
+    ],
+    "cks": [
+     "cl-stp-log",
+     "cl-etp-log"
+    ],
+    "regs": [
+     "air-water"
+    ],
+    "permits": [
+     "STP / ETP maintenance",
+     "Confined space entry",
+     "Energy isolation / LOTO",
+     "Line breaking / vessel opening"
+    ],
+    "talks": []
    }
   ],
   "regs": [
@@ -5908,7 +6010,10 @@
    "cl-lab",
    "cl-water",
    "cl-excavation",
-   "cl-emergency"
+   "cl-emergency",
+   "cl-stp-log",
+   "cl-env-sampling",
+   "cl-etp-log"
   ],
   "talks": [
    "Chlorine & Ammonia Leaks",
@@ -7096,6 +7201,76 @@
      "Emergency Response"
     ],
     "permits": []
+   },
+   {
+    "id": "corp-greenbelt",
+    "t": "Company trees and greenbelt inventory",
+    "procs": [
+     "esg"
+    ],
+    "cks": [
+     "cl-greenbelt"
+    ],
+    "regs": [
+     "eia-2006",
+     "iso-14001"
+    ],
+    "permits": [],
+    "talks": []
+   },
+   {
+    "id": "corp-env-approvals",
+    "t": "Environmental consents and renewal tracking",
+    "procs": [
+     "esg",
+     "water"
+    ],
+    "cks": [
+     "cl-env-approvals"
+    ],
+    "regs": [
+     "air-water",
+     "ep-act",
+     "eia-2006"
+    ],
+    "permits": [],
+    "talks": []
+   },
+   {
+    "id": "corp-esg-data",
+    "t": "Environmental, social and governance evidence",
+    "procs": [
+     "esg",
+     "ghg"
+    ],
+    "cks": [
+     "cl-esg-evidence",
+     "cl-ghg"
+    ],
+    "regs": [
+     "brsr",
+     "iso-14001"
+    ],
+    "permits": [],
+    "talks": []
+   },
+   {
+    "id": "corp-env-monitor",
+    "t": "Water, chemical, air and noise monitoring records",
+    "procs": [
+     "water",
+     "chemicals"
+    ],
+    "cks": [
+     "cl-env-sampling",
+     "cl-environment"
+    ],
+    "regs": [
+     "air-water",
+     "noise-rules"
+    ],
+    "permits": [],
+    "talks": []
    }
   ],
   "regs": [
@@ -7144,7 +7319,11 @@
    "cl-observation",
    "cl-contractor",
    "cl-incident",
-   "cl-emergency"
+   "cl-emergency",
+   "cl-greenbelt",
+   "cl-env-approvals",
+   "cl-esg-evidence",
+   "cl-env-sampling"
   ],
   "talks": [
    "Carbon Counts Too",
