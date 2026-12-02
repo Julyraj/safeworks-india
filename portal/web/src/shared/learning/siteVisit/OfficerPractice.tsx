@@ -19,11 +19,12 @@ function useAnswer(key:string, save:Save) {
     const next={id:uuid(),values:{...draft.values,[name]:value}};
     setDraft(next); writeLocal(key,next); setNotice("");
   }
-  async function submit(data:Omit<Submission,"id"|"assessment">) {
+  async function submit(data:Omit<Submission,"id"|"assessment">,onSaved?:()=>void) {
     if (pending.current) return false;
     pending.current=true; setBusy(true); setNotice("");
     try {
       await save({...data,id:draft.id,assessment:null});
+      onSaved?.();
       const next=empty(); setDraft(next); writeLocal(key,next);
       return true;
     } catch { setNotice("Your answer could not be saved. Reconnect and submit this draft again."); return false; }
@@ -53,8 +54,8 @@ export function Measurement({id,entries,prefix,save}:Work & {id:string}) {
   const passed=form.v.decision===response[0] && selected.length===check.missing.length && check.missing.every(m=>selected.includes(m));
   return <article className="visit-quiz" aria-label="Measurement evidence"><h3>What is missing from the measurement?</h3><p>{check.prompt}</p>
     {last && !retry ? <><div className={last.passed?"visit-feedback correct":"visit-feedback retry"} role="status"><b>{last.passed?"Evidence check passed.":"Review the missing information."}</b> {check.feedback}</div>
-    <button className="btn sm" onClick={()=>setRetry(true)}>Try the evidence check again</button></> :
-    <form onSubmit={async e=>{e.preventDefault();if(await form.submit({topic,stage:"measurement",passed,body:[check.prompt,form.v.decision,...selected,passed?"Evidence check passed.":"Review the missing information.",check.feedback].join("\n")}))setRetry(false);}}>
+    <button className="btn sm" disabled={form.busy} onClick={()=>setRetry(true)}>Try the evidence check again</button></> :
+    <form onSubmit={async e=>{e.preventDefault();await form.submit({topic,stage:"measurement",passed,body:[check.prompt,form.v.decision,...selected,passed?"Evidence check passed.":"Review the missing information.",check.feedback].join("\n")},()=>setRetry(false));}}>
       <fieldset className="off-body" disabled={form.busy}><Choices label="What decision can you make?" name={id+"-evidence-decision"} items={response} value={form.v.decision} change={v=>form.set("decision",v)}/>
       <fieldset className="off-options"><legend>Identify the missing evidence. Choose all that apply.</legend>{choices.map(m=><label key={m}>
       <input type="checkbox" checked={selected.includes(m)} onChange={e=>form.set(m,e.target.checked?"yes":"")}/>{m}</label>)}</fieldset>
@@ -82,9 +83,9 @@ function CalculationCase({exercise,index,entries,prefix,save}: Work & {exercise:
   const suggestions=[...new Set([item.unit,...item.acceptedUnits])].join(" or ");
   return <article className="visit-quiz" aria-label={"Independent calculation "+(index+1)}><h3>Independent case {index+1}</h3><p>{item.scene}</p>
     {last && !retry ? <><div className={last.passed?"visit-feedback correct":"visit-feedback retry"} role="status"><b>{last.passed?"Calculation passed.":"Review the calculation."}</b><p>{last.body.split("Feedback\n").at(-1)}</p></div>
-      <button className="btn sm" onClick={()=>setRetry(true)}>Retry this calculation</button></>:
+      <button className="btn sm" disabled={form.busy} onClick={()=>setRetry(true)}>Retry this calculation</button></>:
     <form onSubmit={async e=>{e.preventDefault();const feedback=dimensions.map(d=>d.label+" · "+(d.ok?"Correct":"Review")+" · "+d.model).join("\n");
-      if(await form.submit({topic,stage:"calculation",passed:dimensions.every(d=>d.ok),body:[item.scene,v.value+" "+v.unit,v.assumption,v.limit,"My reasoning · "+v.reason,"Feedback",feedback,item.reason].join("\n")}))setRetry(false);}}>
+      await form.submit({topic,stage:"calculation",passed:dimensions.every(d=>d.ok),body:[item.scene,v.value+" "+v.unit,v.assumption,v.limit,"My reasoning · "+v.reason,"Feedback",feedback,item.reason].join("\n")},()=>setRetry(false));}}>
       <fieldset className="off-body" disabled={form.busy}><div className="off-pair"><label>Numerical answer<input required type="number" step="any" value={v.value||""} onChange={e=>form.set("value",e.target.value)}/></label>
       <label>Unit<input required maxLength={100} value={v.unit||""} onChange={e=>form.set("unit",e.target.value)}/></label></div>
       <details className="visit-inset"><summary>Accepted unit notation</summary><p>{suggestions}</p></details>
