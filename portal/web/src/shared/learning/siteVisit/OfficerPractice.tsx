@@ -114,6 +114,8 @@ export function SeniorPath({id,open,...work}: Work & {id:string;open:OpenView}) 
   return <section><button className="visit-link" onClick={()=>open("senior")}>All senior cases</button><h2>{lesson.title}</h2><p>{lesson.scene}</p>
     <article className="learn-panel"><h3>Evidence available</h3><ul>{lesson.evidence.map(e=><li key={e}>{e}</li>)}</ul>
       <details className="visit-inset"><summary>Three role levels</summary><dl className="visit-facts">{[["Fresher — recognise and escalate",lesson.recognition],["Supervisor — verify and control",lesson.supervisor],["Specialist or EHS lead — design, govern and audit",lesson.specialist]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details></article>
+    {lesson.investigationExample&&<details className="visit-inset"><summary>Published investigation example</summary>
+      <p>{lesson.investigationExample.finding}</p><a href={lesson.investigationExample.url} target="_blank" rel="noreferrer">{lesson.investigationExample.source}</a></details>}
     <article className="learn-panel"><h3>Make the decision</h3><p>{lesson.question}</p><form onSubmit={e=>{e.preventDefault();void form.submit({topic,stage:"brief",body:fields.map(k=>k+"\n"+form.v[k]).join("\n\n")});}}>
     <fieldset className="off-body" disabled={form.busy}>{fields.map(k=><label key={k}>{k}<textarea required maxLength={1100} value={form.v[k]||""} onChange={e=>form.set(k,e.target.value)}/></label>)}
     <button className="btn primary" disabled={form.busy||!fields.every(k=>form.v[k]?.trim())}>Save recommendation</button></fieldset>{form.notice&&<p role="alert">{form.notice}</p>}</form>

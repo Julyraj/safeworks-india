@@ -6,6 +6,7 @@ type SeniorCase = {
   id: string; module: string; title: string; scene: string; evidence: string[]; question: string;
   recognition: string; supervisor: string; specialist: string; recommendation: string;
   auditorEvidence: string; source: string; url: string; references?: Reference[];
+  investigationExample?: { finding: string; source: string; url: string };
 };
 type Unit = Omit<VisitLesson, "group"> & {
   module: SeniorModule;
@@ -43,6 +44,11 @@ const units: Unit[] = [
       specialist: "Reassess the risk study and safety function across sensing, logic and final action. Record credit, uncertainty, tolerability and the authorised operating decision. Human specialist review of this fictional design case is pending.",
       recommendation: "Write to the plant head. State the immediate disposition, held assumptions, owner of each missing item, review point and evidence required before the restriction can be lifted.",
       auditorEvidence: "Current piping and instrumentation diagram, safety requirements, study revision, authorisation and timed impairment register, validation records, shift acknowledgements and independent restoration evidence.",
+      investigationExample: {
+        finding: "After Buncefield, the UK investigation board recommended independent, automatic overfill protection for the bulk storage sites it examined. In the fictional filling-line case, use the drawings and test evidence to decide how many independent safeguards the site can claim.",
+        source: "UK Buncefield Major Incident Investigation Board · final report, volume 2, recommendation 3",
+        url: "https://files.cambridge.gov.uk/public/ldf/coredocs/RD-CC/RD-CC-370/volume2a.pdf#page=190",
+      },
       source: "UK Health and Safety Executive · Functional safety", url: "https://www.hse.gov.uk/eci/functional.htm",
       references: [{ label: "UK HSE · Control systems and independence", url: "https://www.hse.gov.uk/comah/sragtech/techmeascontsyst.htm" }],
     },
@@ -77,6 +83,11 @@ const units: Unit[] = [
       specialist: "Obtain discipline reviews, assess relief and inspection coverage, and coordinate the on-site plan with the competent off-site emergency authority where applicable. Human specialist review of this fictional design case is pending.",
       recommendation: "Write a handback recommendation identifying open hold points, accountable specialists, the release authority and what evidence would change the decision.",
       auditorEvidence: "Approved change file, as-built layout, inspection plan and raw test map, pressure and relief design records, statutory inspection evidence, hazardous-area register, emergency plan and signed startup review.",
+      investigationExample: {
+        finding: "In its Anacortes refinery investigation, the US Chemical Safety Board found that the inspection strategy relied on equipment design conditions while actual conditions were poorly understood. In this fictional restart, ask how the observed operating history and the scope of examination support the proposed release.",
+        source: "US Chemical Safety Board · Tesoro Anacortes final investigation report, May 2014",
+        url: "https://www.csb.gov/assets/1/7/tesoro_anacortes_2014-may-01.pdf#page=80",
+      },
       source: "India Code · Boilers Act, 2025", url: "https://www.indiacode.nic.in/bitstream/123456789/21395/1/A2025-12.pdf",
       references: [{label: "UK HSE · Plant modification and change procedures", url:"https://www.hse.gov.uk/comah/sragtech/techmeasplantmod.htm"}],
     },
