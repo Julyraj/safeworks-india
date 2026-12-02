@@ -53,6 +53,13 @@
 .visit-table caption { text-align:left; font-weight:700; padding:8px 0; }
 .visit-table th, .visit-table td { border-bottom:1px solid var(--line-strong); text-align:left; vertical-align:top; padding:10px; font-size:.92rem; }
 .visit-table td p { margin:0 0 8px; }
+@media (max-width: 960px) {
+  /* Give the fixed-size bars their own rows so they cannot cover a focused lesson control. */
+  .shell > main:has(> .learn-page) { height:100dvh; min-height:0; }
+  .shell > main:has(> .learn-page) > .topbar,
+  .shell > main:has(> .learn-page) > .bottom-nav { position:static; flex-shrink:0; }
+  .shell > main > .learn-page { flex:1 1 auto; min-height:0; width:100%; overflow-y:auto; scroll-padding-block:12px; }
+}
 @media (max-width: 650px) {
   .learn-page .learn-tabs { gap:0 12px; }
   .learn-page .learn-tabs button { font-size:.9rem; }

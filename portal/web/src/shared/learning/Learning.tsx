@@ -55,6 +55,14 @@ export default function Learning({ api, userId }: { api: Api; userId: string }) 
   const [params, setParams] = useSearchParams();
   const { entries, prefix, message, ready, retry, save } = useJournal(api, userId);
   const view = params.get("view") || "first";
+  const selectedTopic = params.get("topic") || "";
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (page.current) {
+      page.current.scrollTop = 0;
+      page.current.scrollIntoView({block:"start"});
+    }
+  }, [view, selectedTopic]);
   const topic: Case = course.find(c => c.id === params.get("topic")) ?? diagnostic;
   const study = lessons.find(c => c.id === topic.id), cap = capstones.find(c => c.id === topic.id);
   const expanded = study && visitById.get("advanced-" + study.id);
@@ -85,7 +93,7 @@ export default function Learning({ api, userId }: { api: Api; userId: string }) 
     const a = document.createElement("a"); a.href = url; a.download = "SafeWorks-learning-checkpoint.txt"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000); setExportInfo("Checkpoint downloaded.");
   }
-  return <div className="learn-page">
+  return <div className="learn-page" ref={page}>
     <header className="learn-head"><div><h1>Learning</h1><p>Safety engineering, occupational health, environment and ESG (environmental, social and governance) for Indian workplaces.</p></div>
     {["practice","course","journal"].includes(view) && <div className="learn-count"><strong>{attempted.size} / {course.length}</strong><span>original cases attempted</span></div>}</header>
     <nav className="learn-tabs" aria-label="Learning sections">
