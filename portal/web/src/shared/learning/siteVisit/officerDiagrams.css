@@ -1,0 +1,113 @@
+.officer-diagram {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: clamp(0.7rem, 2vw, 1.2rem);
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.officer-diagram figcaption h4 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.officer-diagram p { margin: 0 0 .75rem; }
+.officer-dg-controls, .officer-dg-display {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: center;
+  gap: .75rem 1.2rem;
+  margin: .85rem 0;
+}
+.officer-dg-controls { align-items: end; }
+.officer-dg-controls label { display: grid; gap: .2rem; min-width: 0; font-weight: 620; }
+.officer-dg-controls select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 26rem;
+  padding: .4rem .5rem;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 450;
+}
+.officer-dg-display svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 24rem;
+  justify-self: center;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.officer-diagram svg text { fill: var(--ink); font: 560 14px var(--font), sans-serif; }
+.officer-dg-vessel, .officer-dg-load { fill: var(--surface-3); stroke: var(--ink-2); stroke-width: 2; }
+.officer-dg-edge, .officer-dg-duct, .officer-dg-leader, .officer-dg-possible, .officer-dg-flow-tip,
+.officer-dg-alert, .officer-dg-axis, .officer-dg-weight { fill: none; stroke-width: 2; }
+.officer-dg-edge { stroke: var(--ink-2); }
+.officer-dg-edge.sling { stroke-width: 3; }
+.officer-dg-duct { stroke: var(--ink-2); stroke-width: 4; }
+.officer-dg-leader { stroke: var(--muted); stroke-width: 1.2; }
+.officer-dg-possible, .officer-dg-flow-tip { stroke: var(--blue); }
+.officer-dg-possible, .officer-dg-axis { stroke-dasharray: 4 4; }
+.officer-dg-alert { stroke: var(--red); stroke-width: 3; }
+.officer-dg-point { stroke-width: 2; }
+.officer-dg-point.recorded { fill: var(--blue); stroke: var(--blue); }
+.officer-dg-point.unrecorded { fill: var(--surface); stroke: var(--ink-2); stroke-dasharray: 2.5 2; }
+.officer-dg-axis { stroke: var(--muted); stroke-width: 1.4; }
+.officer-dg-angle { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.8; }
+.officer-dg-pin { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.officer-dg-weight { stroke: var(--ink); }
+.officer-dg-notes p:last-child { margin-bottom: 0; }
+.officer-diagram .officer-dg-result { border-inline-start: 3px solid var(--blue); padding: .45rem .7rem; font-weight: 600; }
+.officer-diagram > details { border-top: 1px solid var(--line-strong); padding-top: .55rem; }
+.officer-diagram > details summary { min-height: 40px; display: list-item; cursor: pointer; }
+.officer-dg-calculation { font-variant-numeric: tabular-nums; }
+.officer-diagram a { overflow-wrap: anywhere; }
+.officer-dg-supplement { margin: .9rem 0; }
+.officer-dg-supplement > summary { cursor: pointer; min-height: 42px; padding-block: .45rem; }
+.officer-dg-roof-sheet { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.officer-dg-skylight { stroke-width: 1.8; }
+.officer-dg-skylight.visible { fill: var(--blue-tint); stroke: var(--blue); }
+.officer-dg-skylight.painted { fill: var(--surface-3); stroke: var(--muted); stroke-dasharray: 4 4; }
+.officer-dg-skylight.removed { stroke: var(--red); }
+.officer-dg-glazing { fill: none; stroke: var(--blue); stroke-width: 1.2; }
+.officer-dg-hole-bg { fill: var(--red-tint); }
+.officer-dg-hole-stroke { fill: none; stroke: var(--red); stroke-width: 1; }
+.officer-dg-process { list-style: none; padding: 0; margin: .8rem 0; }
+.officer-dg-process li {
+  position: relative;
+  margin: 0 0 .9rem;
+  padding: .55rem .8rem;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--blue);
+  border-radius: 6px;
+  background-color: var(--surface);
+  overflow-wrap: anywhere;
+}
+.officer-dg-process li:last-child { margin-bottom: 0; }
+.officer-dg-process li + li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1.25rem;
+  top: -0.92rem;
+  width: 0;
+  height: .7rem;
+  border-inline-start: 2px solid var(--blue);
+}
+.officer-dg-process li + li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1.06rem;
+  top: -.57rem;
+  width: .4rem;
+  height: .4rem;
+  border: solid var(--blue);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.officer-dg-process strong, .officer-dg-process span { display: block; }
+.officer-dg-process span { color: var(--ink-2); }
+.officer-dg-outlets { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-bottom: .8rem; }
+.officer-dg-outlets span { border: 1px solid var(--blue); border-radius: 6px; padding: .2rem .55rem; }

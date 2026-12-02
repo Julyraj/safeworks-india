@@ -1,3 +1,4 @@
+import { officerRules } from "./officerRules";
 export type Rule = {
   id: string;
   title: string;
@@ -187,5 +188,6 @@ export const rules: Rule[] = [
     edition: "Act 6 of 1974 as amended; operative consent revision required", checked,
     url: "https://www.indiacode.nic.in/bitstream/123456789/1612/3/A1974-06.pdf#page=18",
     obtain: "Get the issued consent, amendments, receiving destination, pollutant, unit, method, frequency, reporting window and instructions for an exceedance."
-  }
+  },
+  ...officerRules
 ];

@@ -5,17 +5,39 @@ import { plantLessons } from "./plantLessons";
 import { siteLessons } from "./siteLessons";
 import { groups, type VisitLesson } from "./model";
 
-export const visitLessons = [...foundations, ...siteLessons, ...plantLessons, ...advancedLessons];
+import { officerField } from "./officerField";
+import { officerPlant } from "./officerPlant";
+import { officerSenior } from "./officerSenior";
+import { officerMath } from "./officerMath";
+import { gate, type Module } from "./pathways";
+
+const legacy = [...foundations, ...siteLessons, ...plantLessons, ...advancedLessons];
+export const originalIds = new Set(legacy.map(l => l.id));
+const priorGroups: Record<string,Module> = { H:"I", I:"J", J:"K", K:"L", L:"M" };
+const advancedGroups: Record<string,Module> = {
+  foundations:"O", "risk-design":"N", operations:"M", permits:"L", process:"N", fire:"I",
+  health:"J", investigation:"O", environment:"Q", standards:"T", esg:"Q", leadership:"T",
+};
+export const visitLessons: VisitLesson[] = [
+  ...legacy.map(l => ({...l, group: l.group === "Advanced" ? advancedGroups[l.id.slice(9)] :
+    l.id === "audit-review" ? "T" as const : priorGroups[l.group] ?? l.group})),
+  gate, ...officerField, ...officerPlant, ...officerSenior, ...officerMath,
+];
 export const byId = new Map(visitLessons.map(lesson => [lesson.id, lesson]));
 
 export const stops = [
-  ["entry", "Gate and induction"], ["vehicles", "Pedestrian route"],
-  ["conveyor", "Workshop"], ["scaffold", "Scaffold"], ["trench", "Excavation"],
-  ["transformer", "Electrical room"], ["diesel", "Diesel storage"],
-  ["stp", "Treatment plant"], ["exits", "Emergency exit and assembly point"],
+  ["gate-arrival", "Security gate"], ["entry", "Induction room"], ["vehicles", "Pedestrian route"],
+  ["conveyor", "Workshop"], ["scaffold", "Scaffold"], ["trench", "Excavation after rain"],
+  ["transformer", "Electrical substation"], ["diesel", "Fuel yard"], ["battery", "Battery-charging bay"],
+  ["loading-bays", "Warehouse dock"], ["canteen", "Canteen"], ["medical-check", "Occupational health centre"],
+  ["stp", "Treatment plant"], ["exits", "Exit route and assembly point"],
 ] as const;
 
 const aliases: Record<string, string[]> = {
+  "floor opening": ["height"], "floor hole":["height"], "petrol storage":["petrol"], "gas test":["gas-test"],
+  sling:["sling"], "x-ray":["radiography"], "x ray":["radiography"], "medical check":["medical-check"],
+  battery:["battery"], ammonia:["ammonia"], canteen:["canteen"], "fire noc":["fire-approval"], oshwc:["statutory"],
+  "fire approval":["fire-approval"], "stp/etp":["stp","etp","treatment-readings"],
   sound: ["noise"], noise: ["noise"], light: ["light"], lux: ["light"],
   "roof hole": ["height"], "safety belt": ["height"], harness: ["height"],
   scaffold: ["scaffold"], trench: ["trench"], "diesel tank": ["diesel"], transformer: ["transformer"],

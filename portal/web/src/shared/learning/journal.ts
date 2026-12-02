@@ -4,13 +4,15 @@ import { course } from "./course";
 import { visitLessons } from "./siteVisit/catalogue";
 import { recordTopic, visitTopic, type QuestionStage } from "./siteVisit/model";
 import { recordTemplates } from "./siteVisit/records";
+import { mathExercises } from "./siteVisit/officerMath";
+import { seniorCases } from "./siteVisit/officerSenior";
 import { visitReview } from "./siteVisit/progress";
 
-export type Stage = "attempt" | "review" | "portfolio" | "evidence" | "defence" | "read" | "record" | QuestionStage;
+export type Stage = "attempt" | "review" | "portfolio" | "evidence" | "defence" | "read" | "record" | "measurement" | "calculation" | "brief" | QuestionStage;
 export type Assessment = "practise" | "revisit";
-export type Submission = { id: string; topic: string; stage: Stage; body: string; assessment: Assessment | null; choice?: number | null };
-export type Entry = Submission & { createdAt: string };
-export const stageName: Record<Stage, string> = { attempt: "First decision or revision", review: "Reflection", portfolio: "Portfolio", evidence: "Evidence review", defence: "Decision defence", read: "Read the lesson", recognition: "Recognition question", decision: "Decision question", transfer: "Changed scenario", record: "Fictional practice record" };
+export type Submission = { id: string; topic: string; stage: Stage; body: string; assessment: Assessment | null; choice?: number | null; passed?: boolean | null };
+export type Entry = Submission & { createdAt: string; earlierCourse?: boolean };
+export const stageName: Record<Stage, string> = { attempt: "First decision or revision", review: "Reflection", portfolio: "Portfolio", evidence: "Evidence review", defence: "Decision defence", read: "Read the lesson", recognition: "Recognition question", decision: "Decision question", transfer: "Changed scenario", record: "Fictional practice record", measurement:"Missing measurement evidence", calculation:"Calculation attempt", brief:"Written management recommendation" };
 
 export function readLocal<T>(key: string, fallback: T): T {
   try { return JSON.parse(sessionStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
@@ -29,13 +31,15 @@ export function nextReview(entries: Entry[], topic: string): Date | null {
 }
 export function checkpoint(entries: Entry[]) {
   const topics = [...course, ...visitLessons.map(l => ({ id: visitTopic(l.id), title: l.title })),
-    ...recordTemplates.map(t => ({ id: recordTopic(t.id), title: t.title }))];
+    ...recordTemplates.map(t => ({ id: recordTopic(t.id), title: t.title })),
+    ...mathExercises.flatMap(m => m.variants.map((_,i) => ({id:"calc-"+m.id+"-"+(i+1),title:m.title+" · case "+(i+1)}))),
+    ...seniorCases.map(c => ({id:"brief-"+c.id,title:c.title}))];
   const sections = topics.map(c => {
     const work = entries.filter(e => e.topic === c.id);
     if (!work.length) return "";
-    const due = c.id.startsWith("visit-") ? visitReview(work) : c.id.startsWith("record-") ? null : nextReview(entries, c.id);
+    const due = c.id.startsWith("visit-") ? visitReview(work) : course.some(original=>original.id===c.id) ? nextReview(entries,c.id) : null;
     const notes = work.map(e => `${new Date(e.createdAt).toLocaleDateString("en-IN")} · ${stageName[e.stage]}\n${e.body}${e.assessment ? "\nSelf-review: " + (e.assessment === "practise" ? "Practise again" : "Revisit later") : ""}`).join("\n\n");
-    return `${c.title}\n${notes}\n${due ? "Next review · " + due.toLocaleDateString("en-IN") + "\n" : ""}Field sign-off requires an observed assessment by a competent supervisor.`;
+    return `${c.title}\n${notes}\n${due ? "Next review · " + due.toLocaleDateString("en-IN") + "\n" : ""}Field sign-offs appear separately in My Progress.`;
   }).filter(Boolean);
   return ["SafeWorks learning checkpoint", "Classroom and simulated evidence", ...sections,
     "Tutor continuation: Ask one question at a time. Assess the reasoning in my latest answer, correct any unsafe decision immediately and give me a fresh case. Keep supervised field competence separate."].join("\n\n");

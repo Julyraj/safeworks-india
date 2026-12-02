@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { uuid } from "../../storage";
 import { readLocal, writeLocal, type Entry, type Submission } from "../journal";
+import { OfficerDiagram } from "./OfficerDiagrams";
+import { fieldNotes } from "./officerField";
+import { fieldAdditions } from "./officerPlant";
 import { LessonDiagram } from "./Diagrams";
 import { answerOrder, questionNames, questionStages, visitTopic, type QuestionStage, type VisitLesson } from "./model";
 import { lastChoice, progress } from "./progress";
@@ -29,7 +32,9 @@ export function LearnExample(props: LessonProps) {
   return <details className="visit-example"><summary>Learn with an example</summary>
     <dl className="visit-facts"><dt>What it means</dt><dd>{l.meaning}</dd><dt>Site example</dt><dd>{l.example}</dd>
     <dt>How harm could happen</dt><dd>{l.harm}</dd></dl>
-    <LessonDiagram topic={l.id}/>
+    {fieldAdditions[l.id] && <aside className="visit-note"><strong>{fieldAdditions[l.id].title}</strong><p>{fieldAdditions[l.id].text}</p></aside>}
+    {fieldNotes[l.id] && (!fieldAdditions[l.id] || ["petrol","diesel","conveyor"].includes(l.id)) && <p className="visit-note">{fieldNotes[l.id]}</p>}
+    <LessonDiagram topic={l.id}/><OfficerDiagram topic={l.id}/>
     <details className="visit-inset"><summary>Unsafe acts, conditions and causes</summary>
       <dl className="visit-facts"><dt>Observable act</dt><dd>{l.act}</dd><dt>Unsafe condition</dt><dd>{l.condition}</dd><dt>Ask why</dt><dd>{l.cause}</dd></dl></details>
     <details className="visit-inset"><summary>Safe practice and who can act</summary>

@@ -1,3 +1,4 @@
+import { officerRecords } from "./officerRecords";
 export const recordTemplates: {
   id: string;
   title: string;
@@ -76,4 +77,5 @@ export const recordTemplates: {
     fields: ['Which area, shift, equipment and contractors are affected?', 'What work is open and which isolation or restriction remains?', 'What has changed and which decisions are outstanding?', 'Who received and acknowledged the handover, and who checks the next action?'],
     screen: '/shift-reports',
   },
+  ...officerRecords
 ];

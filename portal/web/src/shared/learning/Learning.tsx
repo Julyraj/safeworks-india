@@ -7,6 +7,7 @@ import { checkpoint, nextReview, readLocal, stageName, useJournal, writeLocal, t
 import { byId as visitById } from "./siteVisit/catalogue";
 import { LearnExample, PracticeChecks } from "./siteVisit/Lesson";
 import { visitTopic } from "./siteVisit/model";
+import { PracticeMenu } from "./siteVisit/OfficerPractice";
 import { Visit, newViews } from "./siteVisit/Visit";
 import "./learning.css";
 import "./siteVisit/visit.css";
@@ -98,12 +99,13 @@ export default function Learning({ api, userId }: { api: Api; userId: string }) 
     {["practice","course","journal"].includes(view) && <div className="learn-count"><strong>{attempted.size} / {course.length}</strong><span>original cases attempted</span></div>}</header>
     <nav className="learn-tabs" aria-label="Learning sections">
       {[["first","First Site Visit"],["topics","Learn by Topic"],["rules","Rules and Numbers"],["practice","Practise a Scenario"],["progress","My Progress"]].map(([id,name]) =>
-        <button key={id} aria-current={(view === id || (id==="topics" && ["lesson","coverage","records"].includes(view)) || (id==="practice" && view==="course") || (id==="progress" && view==="journal")) ? "page" : undefined} onClick={() => open(id)}>{name}</button>)}
+        <button key={id} aria-current={(view === id || (id==="topics" && ["lesson","coverage"].includes(view)) || (id==="practice" && ["course","senior","math","records"].includes(view)) || (id==="progress" && view==="journal")) ? "page" : undefined} onClick={() => open(id)}>{name}</button>)}
     </nav>
     {["practice","course","journal"].includes(view) && <nav className="visit-actions visit-legacy-nav" aria-label="Original course">
       {[["practice","Practice"],["course","Course map"],["journal","My journal"]].map(([id,name])=><button className="visit-link" key={id} aria-current={id===view?"page":undefined} onClick={()=>open(id)}>{name}</button>)}</nav>}
+    {view==="practice" && <PracticeMenu open={open}/>}
     {message && <div className="learn-alert" role="status">{message} <button className="btn sm" onClick={retry}>Retry</button></div>}
-    {newViews.includes(view) ? <Visit view={view} topic={params.get("topic") ?? ""} entries={entries} prefix={prefix} save={save}
+    {!ready ? <p role="status">Loading saved learning progress…</p> : newViews.includes(view) ? <Visit api={api} view={view} topic={params.get("topic") ?? ""} entries={entries} prefix={prefix} save={save}
       open={open} query={params.get("q") ?? ""} setQuery={setQuery}/> : view === "course" ? <>
       <h2>Your course map</h2><p>Begin with a decision, follow the evidence and then defend it when the facts change. Each topic includes a worked example, a practice case and a portfolio brief.</p>
       <div className="learn-course">{lessons.map((unit, i) => <details key={unit.id}>
