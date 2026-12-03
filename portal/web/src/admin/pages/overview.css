@@ -1,0 +1,60 @@
+.daily-overview { container-type: inline-size; min-width: 0; }
+.daily-overview .field { min-width: 0; margin: 0; gap: 4px; }
+.daily-overview .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.daily-overview .field .input, .daily-overview .field .select { min-width: 0; width: 100%; min-height: 38px; font-size: 14px; padding-block: 6px; }
+.overview-window, .period-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+.overview-window { gap: 10px; margin-bottom: 12px; }
+.overview-window .field { flex: 1 1 142px; max-width: 190px; }
+.period-buttons { align-items: stretch; }
+.period-buttons button {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+  color: var(--ink); padding: 7px 11px; min-height: 38px; font-weight: 550; font-size: 13px; cursor: pointer;
+}
+.period-buttons button[aria-pressed=true] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.overview-filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(143px, 1fr)); margin-bottom: 18px; align-items: end; }
+.daily-overview .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.daily-overview .kpi { border-radius: 10px; padding: 13px; cursor: default; }
+.daily-overview .kpi:nth-child(3) { background: var(--hivis-tint); border-color: var(--hivis); }
+.overview-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.overview-panels .card { min-width: 0; }
+.overview-sites, .overview-table { max-height: 268px; overflow-y: auto; }
+.overview-sites button { background: none; color: var(--ink); display: grid; text-align: left; width: 100%; grid-template-columns: 1fr auto; gap: 7px; border: none; padding: 8px 3px; font: inherit; font-size: 14px; cursor: pointer; }
+.overview-sites button:hover { background: var(--surface-2); }
+.overview-track { grid-column: 1 / -1; background: var(--surface-3); }
+.overview-track, .overview-track span { display: block; height: 6px; border-radius: 6px; }
+.overview-track span { background: var(--green); }
+.trend-readout, .trend-bounds { font-size: 13px; color: var(--muted); }
+.trend-readout b { color: var(--ink); margin-left: 6px; font-size: 16px; }
+.trend-scroll { overflow-x: auto; padding: 28px 0 30px; }
+.trend-plot { display: flex; height: 145px; border-bottom: 1px solid var(--line-strong);
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25%); }
+.trend-plot button { flex: 1; padding: 0; min-width: 0; border: 0; background: none; display: flex; align-items: end; justify-content: center; position: relative; cursor: pointer; }
+.trend-plot button:focus-visible { outline-offset: -1px; }
+.trend-bar { display: block; width: 68%; max-width: 55px; min-height: 2px; background: #138479; border-radius: 4px 4px 0 0; position: relative; }
+.trend-plot button[aria-pressed=true] .trend-bar { background: var(--primary); }
+.trend-bar b, .trend-date { position: absolute; color: var(--ink); font-size: 12px; left: 50%; transform: translateX(-50%); }
+.trend-bar b { bottom: calc(100% + 3px); }
+.trend-date { top: calc(100% + 6px); color: var(--muted); }
+.trend-bounds { margin-top: 6px; }
+@container (max-width: 890px) {
+  .daily-overview .kpis { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .overview-filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .overview-panels { grid-template-columns: minmax(0,1fr); }
+}
+@container (max-width: 530px) {
+  .daily-overview .kpis, .overview-filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .overview-window .field { max-width: none; flex-basis: 43%; }
+  .period-buttons { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .overview-panels .card-head { flex-wrap: wrap; }
+  .daily-overview .kpi .l { overflow-wrap: anywhere; }
+}
+
+@container (max-width: 990px) {
+  .trend-plot.many-days .trend-bar b { display: none; }
+}
+@container (max-width: 530px) {
+  .trend-plot.many-days button:nth-child(even) .trend-date { display: none; }
+  .trend-plot .trend-date { font-size: 10px; }
+  .trend-plot.many-days button:first-child .trend-date { left: 0; transform: none; }
+  .trend-plot.many-days button:last-child .trend-date { left: auto; right: 0; transform: none; }
+}

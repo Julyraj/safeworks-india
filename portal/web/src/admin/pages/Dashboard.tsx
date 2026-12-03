@@ -1,12 +1,14 @@
 /* Dashboard: KPI tiles (with n), breakdowns, weekly SVG chart, ageing, days-to-close, repeat findings. Site + date filters, CSV of the view. */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../../shared/i18n";
 import type { Band, Dashboard as DashboardT, Insights, Kpi, ObservationType } from "../../shared/types";
-import { Bars, Card, CardHead, EmptyState, ErrorCard, Field, Input, KpiTile, Skeleton, BandPill } from "../../shared/ui";
+import { Tabs, Bars, Card, CardHead, EmptyState, ErrorCard, Field, Input, KpiTile, Skeleton, BandPill } from "../../shared/ui";
 import { useLoad, useLocalState } from "../../shared/hooks";
 import { fmtNumber, pct } from "../../shared/format";
 import { api, downloadCsv, localCsv } from "../api";
+import { useAuth } from "../auth";
+import ObservationOverview from "./ObservationOverview";
 import { useScope } from "../scope";
 import { PageHead, ExportButton } from "../components";
 
@@ -20,6 +22,21 @@ function defaultRange(): { from: string; to: string } {
 }
 
 export default function Dashboard() {
+  const { t } = useI18n();
+  const { perms } = useAuth();
+  const [view, setView] = useState(perms.isAdmin ? "daily" : "performance");
+  return <>
+    <div style={{ marginBottom: 16 }}>
+      <Tabs value={view} onChange={setView} tabs={[
+        { value: "daily", label: t("overview.title") },
+        { value: "performance", label: t("overview.performance") },
+      ]} />
+    </div>
+    {view === "daily" ? <ObservationOverview /> : <Performance />}
+  </>;
+}
+
+function Performance() {
   const { t, lang, pick } = useI18n();
   const { siteId, siteName, sites } = useScope();
   const [range, setRange] = useLocalState("sw.admin.dash.range", defaultRange());

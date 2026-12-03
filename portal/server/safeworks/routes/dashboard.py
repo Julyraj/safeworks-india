@@ -1,7 +1,7 @@
 """Dashboard KPIs (brief §5.9, §10) and CSV exports with a BOM."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Request
 
@@ -9,7 +9,7 @@ from .. import db
 from ..audit import audit
 from ..auth import require_user
 from ..config import config
-from ..errors import forbidden, not_found, rate_limited
+from ..errors import bad_request, forbidden, not_found, rate_limited
 from ..http import JSON, csv_response, parse_dt, uuid_param
 from ..xlsx import Sheet, xlsx_response
 from .insights import insights_data, period
@@ -43,6 +43,103 @@ def _kpi(key: str, value, lang: str, org: str, *, unit: str = "", n: int | None 
     if hint:
         out["hint"] = {"en": t(hint, "en", org), lang: t(hint, lang, org)}
     return out
+
+
+@router.get("/dashboard/observations")
+async def observation_overview(request: Request, user: AuthUser = Depends(require_user("admin"))):
+    """Current site membership and reports received on each Indian calendar day."""
+    sites = list(dict.fromkeys(_sites(request, user)))
+    q = request.query_params
+    try:
+        first, last = (date.fromisoformat(q.get(key, "")) for key in ("from", "to"))
+        if first > last or (last - first).days >= 366 or last == date.max or first == date.min:
+            raise ValueError
+    except ValueError:
+        raise bad_request("Choose a start and end date spanning 1 to 366 days.") from None
+
+    can_name = all(user.sees_reporter_identity(site) for site in sites)
+    if q.get("reporter") and not can_name:
+        raise forbidden()
+    # Keep the directory snapshot independent of the report filters. Multiple roles
+    # and assignments at multiple sites count only once in the combined total.
+    members = await db.one("""
+        select count(*) as accounts,
+               count(*) filter (where u.status = 'active' and (u.expires_at is null or u.expires_at > now())) as active
+          from users u where u.org_id = $1 and exists (
+              select 1 from user_site_roles r where r.user_id = u.id
+                and (r.site_id is null or r.site_id = any($2::uuid[]))
+                and (r.expires_at is null or r.expires_at > now()))
+        """, [user.org_id, sites])
+
+    # Use an exclusive upper bound so the final microseconds before midnight count.
+    period_args = [user.org_id, sites, first, last + timedelta(days=1)]
+    period_sql = """o.org_id = $1 and o.site_id = any($2::uuid[])
+        and o.received_at >= ($3::date::timestamp at time zone 'Asia/Kolkata')
+        and o.received_at < ($4::date::timestamp at time zone 'Asia/Kolkata')"""
+    linked = """a.source_type = 'observation' and a.source_id = o.id
+        and a.site_id = o.site_id and a.org_id = o.org_id and a.status <> 'cancelled'"""
+    # Only list people actually involved at these sites during the period.
+    # Never consult reporter seals or QR contact details.
+    persons = await db.q(f"""
+        with reports as (
+            select o.id, o.org_id, o.site_id, o.triaged_by,
+                   case when $5::boolean and not o.anonymous and o.channel <> 'qr'
+                        then o.reporter_user_id end as reporter
+            from observations o where {period_sql}
+        ), actors as (
+            select 'officer' as kind, triaged_by as uid from reports
+            union select 'owner', a.owner_user_id from reports o join actions a on {linked}
+            union select 'reporter', reporter from reports
+        )
+        select a.kind, u.id, coalesce(nullif(p.full_name,''), nullif(u.employee_code,''), left(u.id::text,8)) as name,
+               u.employee_code as code
+        from actors a join users u on u.id = a.uid and u.org_id = $1
+        left join people p on p.id = u.person_id and p.org_id = u.org_id
+        order by name, code, u.id
+        """, [*period_args, can_name])
+    choices = {"officer": [], "owner": [], "reporter": []}
+    for row in persons:
+        choices[row["kind"]].append({k: row[k] for k in ("id", "name", "code")})
+
+    filters = [period_sql]
+    args = list(period_args)
+    for key, column in (("status", "status"), ("type", "type"), ("risk", "risk_band")):
+        if q.get(key):
+            args.append(q[key])
+            filters.append(f"o.{column} = ${len(args)}")
+    if q.get("officer") == "pending":
+        filters.append("o.triaged_by is null")
+    elif q.get("officer"):
+        args.append(uuid_param(q["officer"]))
+        filters.append(f"o.triaged_by = ${len(args)}")
+    if q.get("owner"):
+        args.append(uuid_param(q["owner"]))
+        filters.append(f"exists (select 1 from actions a where {linked} and a.owner_user_id = ${len(args)})")
+    if q.get("reporter"):
+        args.append(uuid_param(q["reporter"]))
+        filters.append(f"not o.anonymous and o.channel <> 'qr' and o.reporter_user_id = ${len(args)}")
+
+    rows = await db.q(f"""
+        select (o.received_at at time zone 'Asia/Kolkata')::date as day, o.site_id, o.status,
+               count(*) as total, count(*) filter (where o.risk_band in ('high','extreme')) as elevated
+        from observations o where {' and '.join(filters)}
+        group by grouping sets ((day), (o.site_id), (o.status))
+        """, args)
+    daily = {(first + timedelta(days=i)).isoformat(): 0 for i in range((last - first).days + 1)}
+    by_site = dict.fromkeys(sites, 0)
+    by_status = {}
+    elevated = 0
+    for row in rows:
+        if row["day"] is not None:
+            daily[row["day"].isoformat()] = row["total"]
+            elevated += row["elevated"]
+        elif row["site_id"] is not None:
+            by_site[row["site_id"]] = row["total"]
+        else:
+            by_status[row["status"]] = row["total"]
+    return JSON({"accounts": members["accounts"], "activeUsers": members["active"],
+                 "canNameReporters": can_name, "choices": choices, "daily": daily,
+                 "bySite": by_site, "byStatus": by_status, "elevated": elevated})
 
 
 @router.get("/dashboard")
