@@ -1,6 +1,7 @@
 /* Actions register (overdue first) → detail drawer with timeline, pending requests to decide, reassign, cancel (site-head approval), export. */
 import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ReviewPhotos } from "../components/PhotoDiscussion";
 import { useI18n } from "../../shared/i18n";
 import type { ActionDetail, ActionRequest, ActionRequestDecide, ActionStatus, ActionSummary, Band, UserAdmin } from "../../shared/types";
 import { BandPill, Button, DataTable, EmptyState, ErrorCard, Field, Input, Lightbox, Pagination, Pill, SearchEmpty, Select, Sheet, Skeleton, Textarea, Thumb, Timeline, useToast, type Column } from "../../shared/ui";
@@ -98,6 +99,8 @@ function ActionDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
           {pending.length ? (
             <div className="banner warn" role="status"><span>{t("act.pendingRequest", { type: t(`act.request.${pending[0].type}`), who: pending[0].requestedByName })}{pending[0].proposedDueAt ? ` → ${fmtDateTime(pending[0].proposedDueAt, lang)}` : ""} — {pending[0].reason}</span></div>
           ) : null}
+          {d.sourceType === "observation" && d.sourceId && <ReviewPhotos key={d.sourceId} obsId={d.sourceId} siteId={d.siteId} />}
+          {d.can.verify && !perms.readOnly && <CorrectionReview key={d.id} action={d} onDone={apply} />}
           {d.sourceMedia.length || d.events.some((e) => e.media.length) ? (
             <div className="compare">
               <figure><figcaption>{t("act.before")}</figcaption><div className="photo-grid">{d.sourceMedia.map((m) => <Thumb key={m.id} media={{ ...m, url: api.file(m.thumbUrl ?? m.url) }} onClick={m.url ? () => setLightbox(api.file(m.url)) : undefined} />)}</div></figure>
@@ -224,4 +227,41 @@ function CancelSheet({ action, onClose, onDone }: { action: ActionDetail; onClos
       <p className="small muted"><IconExternal size={12} style={{ display: "inline" }} /> {t("act.cancelAudit")}</p>
     </Sheet>
   );
+}
+
+function CorrectionReview({ action, onDone }: { action: ActionDetail; onDone: (d: ActionDetail) => void }) {
+  const { t } = useI18n();
+  const [method, setMethod] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  async function decide(result: "effective" | "not_effective") {
+    if (busy || !method || (result === "not_effective" && !reason.trim())) return;
+    setBusy(true);
+    try {
+      const updated = await api.post<ActionDetail>("/actions/" + action.id + "/verify", {
+        clientUuid: uuid(), result, method, reason: reason.trim(), capturedAt: new Date().toISOString(),
+      });
+      onDone(updated);
+      toast.success(t("common.saved"));
+    } catch (e) { toast.error(errMessage(e)); }
+    finally { setBusy(false); }
+  }
+  return <section className="card stack">
+    <strong>{t("act.verification")}</strong>
+    <Field label={t("review.method")} required>
+      <Select value={method} onChange={(e) => setMethod(e.target.value)} disabled={busy}>
+        <option value="">—</option>
+        {["re_inspection", "observation_sampling", "recurrence_check", "audit"].map((m) =>
+          <option key={m} value={m}>{t("verify." + m)}</option>)}
+      </Select>
+    </Field>
+    <Field label={t("common.reason")} hint={t("review.reason")}>
+      <Textarea value={reason} maxLength={2000} rows={2} disabled={busy} onChange={(e) => setReason(e.target.value)} />
+    </Field>
+    <div className="row">
+      <Button variant="primary" disabled={busy || !method} onClick={() => decide("effective")}>{t("review.approve")}</Button>
+      <Button variant="danger" disabled={busy || !method || !reason.trim()} onClick={() => decide("not_effective")}>{t("review.reject")}</Button>
+    </div>
+  </section>;
 }

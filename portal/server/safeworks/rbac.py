@@ -9,14 +9,14 @@ from datetime import datetime
 
 from .errors import HttpError, forbidden, not_found
 
-ROLES = ["reporter", "action_owner", "verifier", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor"]
-STAFF_ROLES = {"site_safety_officer", "site_head", "hse_manager", "admin", "auditor"}
+ROLES = ["site_manager", "reporter", "action_owner", "verifier", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor"]
+STAFF_ROLES = {"site_manager", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor"}
 ALL_SITES_ROLES = {"hse_manager", "admin", "auditor"}
 OFFICER_PLUS = {"site_safety_officer", "site_head", "hse_manager"}
 VERIFY_ROLES = {"verifier", "site_safety_officer", "site_head", "hse_manager"}
 SITE_VIEW_ROLES = {"verifier", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor"}
 IDENTITY_ROLES = {"site_safety_officer", "site_head", "hse_manager"}  # see named reporters
-CONSOLE_ROLES = {"admin", "hse_manager", "site_head", "site_safety_officer", "auditor"}
+CONSOLE_ROLES = {"site_manager", "admin", "hse_manager", "site_head", "site_safety_officer", "auditor"}
 SAFETY_CONFIG_ROLES = {"hse_manager"}  # templates, categories, matrix, due dates, ladders, rule sets
 
 
@@ -58,6 +58,11 @@ class AuthUser:
 
     def roles_at(self, site_id: str | None) -> set[str]:
         return {r.role for r in self.roles if r.site_id is None or (site_id is not None and r.site_id == site_id)}
+
+    @property
+    def is_site_manager(self) -> bool:
+        # This restricted role never inherits general site or configuration access.
+        return "site_manager" in self.role_set()
 
     @property
     def is_admin(self) -> bool:

@@ -15,7 +15,7 @@ import { useDepartments } from "./Departments";
 import { useAuth } from "../auth";
 import { CountLine, CsvImport, Drawer, ExportButton, FilterSelect, KV, PageHead, RegisterSearch, SavedFilters, SecretOnce, langOptions, useRegister, useRowNav, useUrlFilters, AsyncButton } from "../components";
 
-const ROLES: Role[] = ["reporter", "action_owner", "verifier", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor"];
+const ROLES: Role[] = ["reporter", "action_owner", "verifier", "site_safety_officer", "site_manager", "site_head", "hse_manager", "admin", "auditor"];
 const ALL_SITES: Role[] = ["hse_manager", "admin", "auditor"];
 const STATUSES: UserAdmin["status"][] = ["active", "suspended", "deactivated"];
 
@@ -83,7 +83,7 @@ type RoleRow = { siteId: string | null; role: Role; medicalData: boolean; expire
 function RolesEditor({ rows, onChange }: { rows: RoleRow[]; onChange: (r: RoleRow[]) => void }) {
   const { t, pick } = useI18n();
   const { sites } = useScope();
-  const set = (i: number, patch: Partial<RoleRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch, ...(patch.role && ALL_SITES.includes(patch.role) ? { siteId: null } : {}) } : r)));
+  const set = (i: number, patch: Partial<RoleRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch, ...(patch.role === "site_manager" ? { medicalData: false, expiresAt: null } : {}), ...(patch.role && ALL_SITES.includes(patch.role) ? { siteId: null } : {}) } : r)));
   return (
     <div className="role-rows">
       {rows.map((r, i) => (
@@ -92,12 +92,12 @@ function RolesEditor({ rows, onChange }: { rows: RoleRow[]; onChange: (r: RoleRo
           <Select value={r.siteId ?? ""} onChange={(e) => set(i, { siteId: e.target.value || null })} aria-label={t("common.site")} disabled={ALL_SITES.includes(r.role)}>
             <option value="">{t("role.allSites")}</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.code} · {pick(s.name)}</option>)}
           </Select>
-          <label className="chk" title={t("users.medicalHint")}><input type="checkbox" checked={r.medicalData} onChange={(e) => set(i, { medicalData: e.target.checked })} /> {t("users.medical")}</label>
+          <label className="chk" title={t("users.medicalHint")}><input type="checkbox" disabled={r.role === "site_manager"} checked={r.medicalData} onChange={(e) => set(i, { medicalData: e.target.checked })} /> {t("users.medical")}</label>
           {r.role === "auditor" ? <Input type="date" value={dateInputValue(r.expiresAt)} onChange={(e) => set(i, { expiresAt: e.target.value || null })} aria-label={t("users.expires")} /> : <span className="small muted" />}
           <Button size="sm" variant="ghost" icon onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label={t("common.remove")} disabled={rows.length === 1}><IconTrash size={14} /></Button>
         </div>
       ))}
-      <div><Button size="sm" onClick={() => onChange([...rows, { siteId: sites[0]?.id ?? null, role: "reporter", medicalData: false, expiresAt: null }])}><IconPlus size={14} />{t("users.addRole")}</Button></div>
+      <div><Button size="sm" disabled={rows.some((r) => r.role === "site_manager")} onClick={() => onChange([...rows, { siteId: sites[0]?.id ?? null, role: "reporter", medicalData: false, expiresAt: null }])}><IconPlus size={14} />{t("users.addRole")}</Button></div>
     </div>
   );
 }
@@ -127,7 +127,9 @@ function UserSheet({ user, onClose, onSaved }: { user?: UserAdmin; onClose: () =
   if (f.roles.some((r) => !ALL_SITES.includes(r.role) && !r.siteId)) problems.push("roleSite");
   const auditor = f.roles.some((r) => r.role === "auditor");
   useEffect(() => { if (auditor && !f.expiresAt) setF((x) => ({ ...x, expiresAt: defaultExpiry() })); }, [auditor, f.expiresAt]);
-  const staffRoles = f.roles.some((r) => ["admin", "hse_manager", "site_head", "site_safety_officer", "auditor"].includes(r.role));
+  const manager = f.roles.some((r) => r.role === "site_manager");
+  if (manager && (f.roles.length !== 1 || f.roles[0].medicalData || f.loginType === "enrolment_code")) problems.push("manager");
+  const staffRoles = f.roles.some((r) => ["site_manager", "admin", "hse_manager", "site_head", "site_safety_officer", "auditor"].includes(r.role));
   if (secret) {
     return (
       <Sheet title={t("users.createdTitle", { name: secret.user.name })} onClose={() => { onSaved(secret.user); onClose(); }} footer={<Button variant="primary" onClick={() => { onSaved(secret.user); onClose(); }}>{t("common.done")}</Button>}>
@@ -169,7 +171,7 @@ function UserSheet({ user, onClose, onSaved }: { user?: UserAdmin; onClose: () =
         {!user ? <><Field label={t("common.trade")} optional><Input value={f.trade ?? ""} onChange={(e) => setF({ ...f, trade: e.target.value })} maxLength={60} /></Field>
           <Field label={t("users.phone")} error={phoneBad ? t("users.phoneBad") : undefined} optional><Input value={f.phone ?? ""} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" maxLength={20} /></Field></> : null}
       </div>
-      <Field label={t("users.roles")} required hint={t("users.rolesHint")} error={problems.includes("roleSite") ? t("users.siteRequired") : undefined}>
+      <Field label={t("users.roles")} required hint={t(manager ? "review.managerRule" : "users.rolesHint")} error={problems.includes("manager") ? t("review.managerRule") : problems.includes("roleSite") ? t("users.siteRequired") : undefined}>
         <RolesEditor rows={f.roles as RoleRow[]} onChange={(rows) => setF({ ...f, roles: rows })} />
       </Field>
       {auditor ? <Field label={t("users.accountExpires")} required hint={t("users.auditorExpiryHint")}><Input type="date" value={f.expiresAt?.slice(0, 10) ?? ""} onChange={(e) => setF({ ...f, expiresAt: e.target.value || null })} /></Field> : null}

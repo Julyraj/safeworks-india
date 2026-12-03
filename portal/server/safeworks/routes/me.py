@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/v1/me")
 
 
 @router.get("")
-async def me(user: AuthUser = Depends(require_user(allow_must_change=True))):
+async def me(user: AuthUser = Depends(require_user(allow_must_change=True, allow_site_manager=True))):
     return JSON(await me_payload(user))
 
 

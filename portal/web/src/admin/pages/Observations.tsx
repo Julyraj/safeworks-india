@@ -1,6 +1,7 @@
 /* Observations register → detail drawer (photos, timeline, actions, duplicates) → triage / reopen / ack critical / comment. */
 import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ReviewPhotos } from "../components/PhotoDiscussion";
 import { useI18n } from "../../shared/i18n";
 import type { Band, ObservationDetail, ObservationStatus, ObservationSummary, ObservationType, Comment } from "../../shared/types";
 import { BandPill, Button, DataTable, EmptyState, ErrorCard, Field, Lightbox, Pagination, Pill, SearchEmpty, Skeleton, Textarea, Thumb, Timeline, useToast, type Column } from "../../shared/ui";
@@ -117,6 +118,7 @@ function ObservationDrawer({ id, onClose, onChanged, canTriage }: { id: string; 
               {d.media.filter((m) => m.kind === "photo").map((m) => <Thumb key={m.id} media={{ ...m, url: api.file(m.thumbUrl ?? m.url) }} alt={m.purpose} tag={m.purpose} onClick={m.url ? () => setLightbox(api.file(m.url)) : undefined} />)}
             </div>
           ) : <p className="small muted" style={{ margin: 0 }}>{t("obs.noPhotos")}</p>}
+          <ReviewPhotos key={d.id} obsId={d.id} siteId={d.siteId} />
           {d.media.some((m) => m.kind === "audio") ? d.media.filter((m) => m.kind === "audio" && m.url).map((m) => <audio key={m.id} controls src={api.file(m.url)} style={{ width: "100%" }} />) : null}
           <KV rows={[
             { k: t("common.site"), v: siteName(d.siteId) }, { k: t("common.area"), v: d.areaName ? pick(d.areaName) : areaName(d.siteId, d.areaId) || "—" },

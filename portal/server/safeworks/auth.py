@@ -151,7 +151,7 @@ async def revoke_user_sessions(user_id: str, except_session_id: str | None, conn
     forget_user_in_cache(user_id)
 
 
-def require_user(kind: str = "any", allow_must_change: bool = False, allow_preauth: bool = False) -> Callable:
+def require_user(kind: str = "any", allow_must_change: bool = False, allow_preauth: bool = False, *, allow_site_manager: bool = False) -> Callable:
     """Dependency: a signed-in user.
     kind "admin": only admin-console sessions of users with a console role.
     allow_must_change: lets a user who must change their password reach this route.
@@ -172,6 +172,10 @@ def require_user(kind: str = "any", allow_must_change: bool = False, allow_preau
             raise forbidden("Use the SafeWorks app for this.", key="err.field_only")
         if u.must_change_password and not allow_must_change:
             raise HttpError(403, "Please set a new password before continuing.", "must_change_password", key="err.must_change_password")
+        # Site managers use a dedicated observation-only console. New endpoints
+        # stay unavailable to this role unless they opt in explicitly.
+        if u.is_site_manager and not allow_site_manager:
+            raise forbidden()
         u.ip = request.client.host if request.client else ""
         request.state.user = u
         request.state.lang = u.language or request_lang(request)

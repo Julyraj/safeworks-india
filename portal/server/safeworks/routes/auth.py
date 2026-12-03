@@ -78,6 +78,8 @@ async def login(request: Request):
     async with db.tx() as c:
         device_id = await _register_device(c, row["id"], inp.device_uuid, inp.platform, inp.app_version)
         user = await build_user({**row, "kind": inp.kind}, c)
+        if user.is_site_manager and inp.kind != "admin":
+            raise forbidden("Use the admin console to view site observations.")
         if inp.kind == "admin" and not user.can_use_admin_console:
             raise forbidden("Admin console access only.", key="err.admin_console_only")
         settings = await org_settings(user.org_id, c)
@@ -102,7 +104,7 @@ def _no_reenrol_without_code(user: AuthUser) -> None:
 
 
 @router.post("/mfa/enrol")
-async def mfa_enrol(request: Request, user: AuthUser = Depends(require_user(allow_preauth=True, allow_must_change=True))):
+async def mfa_enrol(request: Request, user: AuthUser = Depends(require_user(allow_site_manager=True, allow_preauth=True, allow_must_change=True))):
     _no_reenrol_without_code(user)
     org = await db.one("select name from organisations where id = $1", [user.org_id])
     async with db.tx() as c:
@@ -127,7 +129,7 @@ async def _finish_mfa(request: Request, user: AuthUser, action: str) -> dict:
 
 
 @router.post("/mfa/confirm")
-async def mfa_confirm(request: Request, user: AuthUser = Depends(require_user(allow_preauth=True, allow_must_change=True))):
+async def mfa_confirm(request: Request, user: AuthUser = Depends(require_user(allow_site_manager=True, allow_preauth=True, allow_must_change=True))):
     _no_reenrol_without_code(user)
     inp = parse(MfaCode, await json_body(request))
     row = await db.one("select mfa_secret_enc, mfa_enabled from users where id = $1", [user.id])
@@ -142,7 +144,7 @@ async def mfa_confirm(request: Request, user: AuthUser = Depends(require_user(al
 
 
 @router.post("/mfa")
-async def mfa_verify(request: Request, user: AuthUser = Depends(require_user(allow_preauth=True, allow_must_change=True))):
+async def mfa_verify(request: Request, user: AuthUser = Depends(require_user(allow_site_manager=True, allow_preauth=True, allow_must_change=True))):
     inp = parse(MfaCode, await json_body(request))
     row = await db.one("select mfa_secret_enc, mfa_enabled from users where id = $1", [user.id])
     if not row or not row["mfa_enabled"]:
@@ -176,6 +178,8 @@ async def enrol(request: Request):
         urow = await db.one(USER_SQL + " where u.id = $1", [row["user_id"]], c)
         device_id = await _register_device(c, row["user_id"], inp.device_uuid, inp.platform, inp.app_version)
         user = await build_user({**urow, "kind": "field"}, c)
+        if user.is_site_manager:
+            raise forbidden("Use the admin console with an individual sign-in.")
         # S2: an enrolment code proves who issued it, not who the person is, so roles that need MFA still have to pass it
         need_mfa = mfa.roles_need_mfa(user.role_set(), await org_settings(user.org_id, c))
         session = await create_session(user.id, "field", ip, request.headers.get("user-agent", ""), mfa_passed=not need_mfa, device_id=device_id, conn=c)
@@ -188,7 +192,7 @@ async def enrol(request: Request):
 
 
 @router.post("/logout")
-async def logout(request: Request, user: AuthUser = Depends(require_user(allow_must_change=True, allow_preauth=True))):
+async def logout(request: Request, user: AuthUser = Depends(require_user(allow_site_manager=True, allow_must_change=True, allow_preauth=True))):
     token = token_from(request) or ""
     async with db.tx() as c:
         await c.execute("update sessions set revoked_at = now() where id = $1", user.session_id)
@@ -198,7 +202,7 @@ async def logout(request: Request, user: AuthUser = Depends(require_user(allow_m
 
 
 @router.post("/password")
-async def change_password(request: Request, user: AuthUser = Depends(require_user(allow_must_change=True))):
+async def change_password(request: Request, user: AuthUser = Depends(require_user(allow_site_manager=True, allow_must_change=True))):
     inp = parse(PasswordChange, await json_body(request))
     row = await db.one("select password_hash from users where id = $1", [user.id])
     if not row or not await verify_password(inp.current, row["password_hash"]):

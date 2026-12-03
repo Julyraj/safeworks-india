@@ -27,6 +27,7 @@ const SiteForms = lazy(() => import("../shared/SiteForms"));
 const ShiftReports = lazy(() => import("../shared/ShiftReports"));
 const Examinations = lazy(() => import("../shared/Examinations"));
 const Investigations = lazy(() => import("../shared/Investigations"));
+const SiteManager = lazy(() => import("./pages/SiteManager"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Attention = lazy(() => import("./pages/Attention"));
 const Observations = lazy(() => import("./pages/Observations"));
@@ -55,6 +56,9 @@ function Gate() {
   const { stage, me } = useAuth();
   if (stage === "booting") return <div className="login-wrap"><div className="login-card"><Skeleton lines={4} /></div></div>;
   if (stage !== "ready") return <Login />;
+  if (me?.roles.some((r) => r.role === "site_manager")) {
+    return <React.Suspense fallback={<Skeleton lines={5} />}><SiteManager key={me.id} /></React.Suspense>;
+  }
   return (
     <ScopeProvider>
       <AttentionProvider>

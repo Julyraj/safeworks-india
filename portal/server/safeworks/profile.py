@@ -14,6 +14,14 @@ async def me_payload(user: AuthUser, conn=None) -> dict:
     org = await get_org(user.org_id, conn)
     scope = user.sites_in_scope()
     sites = await db.q("select * from sites where id = any($1::uuid[]) and deleted_at is null order by code", [scope], conn) if scope else []
+    if user.is_site_manager:
+        return {
+            "id": user.id, "name": user.name, "language": user.language,
+            "mustChangePassword": user.must_change_password, "mfaEnabled": user.mfa_enabled,
+            "roles": [r.to_json() for r in user.roles if r.role == "site_manager"],
+            "sites": [{"id": s["id"], "code": s["code"], "name": s["name_i18n"]}
+                      for s in sites if "site_manager" in user.roles_at(s["id"])],
+        }
     emergencies = {r["site_id"]: r for r in await db.q("""select distinct on (site_id) site_id,procedure_ref,revision,instructions,approved_at
                        from site_emergency_instructions where site_id=any($1::uuid[]) and approved_at is not null order by site_id,revision desc""", [scope], conn)}
     notice = await db.one("select max(version) as v from privacy_notices where org_id = $1 and status = 'active'", [user.org_id], conn)

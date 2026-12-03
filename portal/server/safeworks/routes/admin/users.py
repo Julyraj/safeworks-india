@@ -57,7 +57,12 @@ async def _load(user_id: str, actor: AuthUser) -> dict:
 
 
 def _validate_roles(roles: list[RoleGrant]) -> None:
+    if any(r.role == "site_manager" for r in roles):
+        if len(roles) != 1 or roles[0].medical_data or not roles[0].site_id:
+            raise bad_request("Assign Site Manager alone, at one site, without medical access.")
     for r in roles:
+        if r.role == "hse_manager" and r.site_id is not None:
+            raise bad_request("EHS Manager covers all sites. Use Site Safety Officer for one site.")
         if r.role not in ROLES:
             raise bad_request(f"Unknown role {r.role}")
         if r.site_id is None and r.role not in ALL_SITES_ROLES:
@@ -69,6 +74,9 @@ AUDITOR_NO_EXPIRY = "An auditor account needs an expiry date."
 
 async def _set_roles(conn, actor: AuthUser, user_id: str, roles: list[RoleGrant]) -> None:
     _validate_roles(roles)
+    if any(r.role == "site_manager" for r in roles) and await conn.fetchval(
+            "select login_type from users where id=$1 for update", user_id) == "enrolment_code":
+        raise bad_request("Use an employee code or email for Site Manager.")
     if any(r.role == "auditor" for r in roles) and not await conn.fetchval("select expires_at from users where id = $1", user_id):
         raise bad_request(AUDITOR_NO_EXPIRY, key="err.auditor_expiry_required")  # external access must end on its own
     for r in roles:
@@ -176,6 +184,8 @@ async def update_user(user_id: str, request: Request, user: AuthUser = Depends(c
     need_admin(user)
     row = await _load(uuid_param(user_id), user)
     inp = parse(UserUpdate, await json_body(request))
+    if inp.login_type == "enrolment_code" and any(r["role"] == "site_manager" for r in await _roles(None, row["id"])):
+        raise bad_request("Use an employee code or email for Site Manager.")
     set_department = "department_id" in inp.model_fields_set
     if set_department:
         await _check_department(None, user.org_id, inp.department_id)
@@ -232,6 +242,8 @@ ENROL_RANK = {"reporter": 1, "action_owner": 1, "verifier": 1, "site_safety_offi
 async def enrolment_code(user_id: str, user: AuthUser = Depends(console_user)):
     need_write(user)
     row = await _load(uuid_param(user_id), user)
+    if any(r["role"] == "site_manager" for r in await _roles(None, row["id"])):
+        raise bad_request("Site Managers sign in through the admin console.")
     if not (user.is_admin or user.is_hse or any(user.is_officer_plus(s) for s in user.sites_in_scope())):
         raise forbidden()
     if not (user.is_admin or user.is_hse):
@@ -312,6 +324,10 @@ async def import_users(request: Request, user: AuthUser = Depends(console_user))
                 errors.append({"row": i, "message": "name, employee_code and a valid role are required"})
                 skipped += 1
                 continue
+            if role == "hse_manager" and site_code:
+                errors.append({"row": i, "message": "Leave site_code blank for an all-sites EHS Manager."})
+                skipped += 1
+                continue
             site = None
             if role not in ALL_SITES_ROLES:
                 site = await db.one("select id from sites where org_id = $1 and code = $2 and deleted_at is null", [user.org_id, site_code], c)
@@ -336,8 +352,19 @@ async def import_users(request: Request, user: AuthUser = Depends(console_user))
                 errors.append({"row": i, "message": f"invalid phone {phone}"})
                 skipped += 1
                 continue
-            existing = await db.one("select id, person_id from users where org_id = $1 and lower(employee_code) = lower($2)", [user.org_id, code], c)
+            existing = await db.one("select id, person_id, login_type from users where org_id = $1 and lower(employee_code) = lower($2) for update", [user.org_id, code], c)
             if existing:
+                if role == "site_manager" and existing["login_type"] == "enrolment_code":
+                    errors.append({"row": i, "message": "Site Manager requires an employee code or email sign-in."})
+                    skipped += 1
+                    continue
+                assignments = await _roles(c, existing["id"])
+                if any((g["role"] == "site_manager" or role == "site_manager") and
+                       (g["role"] != role or g["siteId"] != (site["id"] if site else None))
+                       for g in assignments):
+                    errors.append({"row": i, "message": "Site Manager requires a separate single-site account."})
+                    skipped += 1
+                    continue
                 await c.execute("update people set full_name = $2, employer_id = coalesce($3, employer_id), trade = $4, department_id = coalesce($5, department_id), updated_at = now() where id = $1",
                                 existing["person_id"], name, employer["id"] if employer else None, r.get("trade", ""), dept_id)
                 await c.execute("update users set email = coalesce(nullif($2, ''), email), language = $3, updated_at = now() where id = $1", existing["id"], r.get("email", "").lower(), lang)
@@ -353,7 +380,7 @@ async def import_users(request: Request, user: AuthUser = Depends(console_user))
                     "insert into people (org_id, full_name, employer_id, phone_enc, phone_last4, preferred_language, trade, department_id) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id",
                     [user.org_id, name, employer["id"] if employer else None, encrypt(phone) if phone else "", phone[-4:] if phone else "", lang, r.get("trade", ""), dept_id], c,
                 )
-                login_type = "email" if r.get("email") and role in ("site_safety_officer", "site_head", "hse_manager", "admin", "auditor") else "employee_code"
+                login_type = "email" if r.get("email") and role in ("site_manager", "site_safety_officer", "site_head", "hse_manager", "admin", "auditor") else "employee_code"
                 u = await db.one(
                     "insert into users (org_id, person_id, login_type, employee_code, email, password_hash, language, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id",
                     [user.org_id, person["id"], login_type, code, r.get("email", "").lower(), await hash_password(temp), lang, user.id], c,

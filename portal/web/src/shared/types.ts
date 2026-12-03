@@ -10,12 +10,13 @@ export type Role =
   | "action_owner"
   | "verifier"
   | "site_safety_officer"
+  | "site_manager"
   | "site_head"
   | "hse_manager"
   | "admin"
   | "auditor";
 
-export const STAFF_ROLES: Role[] = ["site_safety_officer", "site_head", "hse_manager", "admin"];
+export const STAFF_ROLES: Role[] = ["site_safety_officer", "site_manager", "site_head", "hse_manager", "admin"];
 export const ALL_SITES_ROLES: Role[] = ["hse_manager", "admin", "auditor"];
 
 export type Band = "low" | "moderate" | "high" | "extreme";

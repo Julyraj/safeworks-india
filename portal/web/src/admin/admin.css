@@ -287,3 +287,24 @@
 .cmdk-item[aria-selected="true"] svg { color: var(--ink); }
 .cmdk-empty { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 14px; }
 .cmdk-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 12px; color: var(--muted); }
+
+/* Single-site report feed and photo discussions in both review surfaces. */
+.review-wrap { width: min(940px, 100% - 32px); margin: 0 auto; }
+.review-top { background: #102738; color: white; padding: 14px 0; }
+.review-top strong { color: #ffcf4d; font-size: 1.3rem; }
+.review-top select { width: auto; color: var(--ink); }
+.review-main { padding: 28px 0 48px; gap: 16px; overflow-wrap: anywhere; }
+.review-main h1 { margin: 4px 0; font-size: clamp(1.45rem, 5vw, 2rem); }
+.review-tools { display: grid; grid-template-columns: 1fr minmax(170px, 25%) auto; gap: 10px; }
+.photo-talk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.photo-talk > div, .review-tools > * { min-width: 0; }
+.review-image { display: block; width: 100%; padding: 0; margin-top: 6px; border: none; border-radius: 10px; background: var(--surface-3); cursor: zoom-in; }
+.review-image img { display: block; width: 100%; max-height: 380px; object-fit: contain; border-radius: inherit; }
+.review-comments { max-height: 280px; overflow: auto; overflow-wrap: anywhere; }
+.review-comments:empty { display: none; }
+.review-note { padding: 8px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 580px) {
+  .review-tools { grid-template-columns: 1fr auto; }
+  .review-tools > :first-child { grid-column: 1 / -1; }
+  .review-main { padding-top: 18px; }
+}
